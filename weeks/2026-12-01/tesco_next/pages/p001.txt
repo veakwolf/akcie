@@ -29,8 +29,8 @@ Clubcard
 Cena s kupónom
 v aplikácii
 Clubcard
-0,89
-−46%
+0,74
+−55%
 Ceny platia od 2. 12. od 8.00 hod. do 6. 12. 2026 alebo do vypredania zásob.
 8,99
 4,90
@@ -59,7 +59,7 @@ Kinder Surprise
 Bežná cena:
 1,65 (1 kg = 82,50)
 SClubcard:1kg=54,50
-Skupónom:1kg=44,50
+Skupónom:1kg=37,00
 19,99
 17,99
 −10%
