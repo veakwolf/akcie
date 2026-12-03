@@ -272,7 +272,10 @@ def render_images(pdf, out, kept):
 
 def extract(store, pdf, info, week_dir, folder=None):
     out = week_dir / (folder or store)
-    if out.exists():
+    old_pages, old_ai = {}, {}
+    if out.exists():  # keep AI results if the re-downloaded flyer has the same text
+        old_pages = {f.name: f.read_bytes() for f in (out / "pages").glob("p*.txt")}
+        old_ai = {n: (out / n).read_bytes() for n in ("ai.jsonl", "ai_pages.txt") if (out / n).exists()}
         shutil.rmtree(out)
     (out / "pages").mkdir(parents=True)
     kept = []
@@ -281,6 +284,9 @@ def extract(store, pdf, info, week_dir, folder=None):
         if len(FOOD.findall(t)) >= 3:
             (out / "pages" / f"p{p:03d}.txt").write_text(t, encoding="utf-8")
             kept.append(p)
+    if old_ai and old_pages == {f.name: f.read_bytes() for f in (out / "pages").glob("p*.txt")}:
+        for n, b in old_ai.items():
+            (out / n).write_bytes(b)
     if store in IMAGE_STORES:  # layout where text order doesn't match the price boxes
         render_images(pdf, out, kept)
     meta = dict(store=NAMES[store], **info, pages_total=page_count(pdf), pages_kept=kept,
