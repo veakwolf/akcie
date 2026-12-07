@@ -1,6 +1,6 @@
 {
  "week": "2026-12-07",
- "generated": "2026-12-07T12:34:33",
+ "generated": "2026-12-07T17:06:59",
  "source": "ai",
  "complete": true,
  "stores": {
@@ -18633,7 +18633,8 @@
    "valid_to": "2026-12-13",
    "page": 20,
    "unit_price": 2.5,
-   "unit_basis": "kg"
+   "unit_basis": "kg",
+   "image": "https://kaufland.media.schwarz/is/image/schwarz/3934_SK_P"
   },
   {
    "store": "Lidl",
