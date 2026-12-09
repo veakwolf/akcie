@@ -1,0 +1,6 @@
+{
+ "fetched": "2026-12-09",
+ "errors": {
+  "biedronka_next": "UnicodeEncodeError: 'ascii' codec can't encode character '\\u2013' in position 85: ordinal not in range(128)"
+ }
+}
