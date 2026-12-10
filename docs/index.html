@@ -307,6 +307,7 @@ nav .badge { display: inline-block; min-width: 18px; padding: 0 5px; border-radi
   <button data-tab="watch">Sledované<span id="watchBadge"></span></button>
 </nav>
 <script>
+const CHECK = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`;
 const EYE = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>`;
 const STORE_CLUB = { Tesco: "Clubcard", Billa: "Bonus", Lidl: "Lidl Plus", Kaufland: "Kaufland Card", Biedronka: "Moja Biedronka" };
 const $ = s => document.querySelector(s);
@@ -478,13 +479,13 @@ const markDeleted = key => { if (isShared()) { tomb["l:" + key] = now(); save("a
 if (!sync.code && state.shared.length && !state.mine.length) { state.mine = state.shared; state.shared = []; saveL(); }
 
 function syncPanel() {
-  if (!sync.code) return `<details class="syncbox"><summary>👥 Zdieľať zoznam</summary>
+  if (!sync.code) return `<details class="syncbox"><summary>Zdieľať zoznam</summary>
     <p class="meta">Vznikne spoločný nákupný zoznam pre všetkých, ktorí majú rovnaký kód. Tvoj vlastný zoznam a sledované ostanú len v tomto telefóne.</p>
     <div class="actions"><button class="btn primary" id="syncNew">Vytvoriť zdieľaný zoznam</button></div>
     <form class="addrow" id="joinForm"><input id="joinText" placeholder="alebo zadaj kód, napr. ab12-cd34-…" autocomplete="off">
       <button class="btn">Pripojiť</button></form></details>`;
-  const st = sync.status.startsWith("ok") ? `synchronizované ${sync.status.slice(3)}` : sync.status === "error" ? "⚠️ bez pripojenia – skúsim znova" : "synchronizujem…";
-  return `<details class="syncbox"><summary>👥 Zdieľaný zoznam · <span class="meta">${st}</span></summary>
+  const st = sync.status.startsWith("ok") ? `synchronizované ${sync.status.slice(3)}` : sync.status === "error" ? "Bez pripojenia – skúsim znova" : "synchronizujem…";
+  return `<details class="syncbox"><summary>Zdieľaný zoznam · <span class="meta">${st}</span></summary>
     <p class="meta">Kód: <b class="code">${esc(sync.code)}</b></p>
     <div class="actions"><button class="btn primary" id="syncShare">Poslať pozvánku</button><button class="btn" id="syncLeave">Odpojiť</button></div></details>`;
 }
@@ -585,7 +586,7 @@ function dealCard(d, showStore = true) {
     ${ct.rest ? `<div class="note">${esc(ct.rest)}</div>` : ""}
     <div class="btncol">
       <button class="addbtn eye ${isWatched(d) ? "on" : ""}" data-watch="${d._i}" aria-label="${isWatched(d) ? "Prestať sledovať" : "Sledovať"}">${EYE}</button>
-      <button class="addbtn ${inList ? "on" : ""}" data-add="${esc(keyOf(d))}" aria-label="${inList ? "Odobrať z nákupu" : "Pridať do nákupu"}">${inList ? "✓" : "+"}</button>
+      <button class="addbtn ${inList ? "on" : ""}" data-add="${esc(keyOf(d))}" aria-label="${inList ? "Odobrať z nákupu" : "Pridať do nákupu"}">${inList ? CHECK : "+"}</button>
     </div>
   </article>`;
 }
@@ -629,8 +630,8 @@ function openSheet(d) {
     </div>
     ${ht ? `<div class="tags"><span class="tag ${ht.good ? "best" : "hist"}">${ht.text}</span></div>` : ""}
     <div class="sactions">
-      <button class="btn ${inList ? "on" : "primary"}" data-add="${esc(keyOf(d))}">${inList ? "✓ V nákupe" : "+ Do nákupu"}${sync.code ? ` <small>(${isShared() ? "spoločný" : "môj"})</small>` : ""}</button>
-      <button class="btn ${isWatched(d) ? "on" : ""}" data-watch="${d._i}">${isWatched(d) ? "Sledované ✓" : "Sledovať"}</button>
+      <button class="btn ${inList ? "on" : "primary"}" data-add="${esc(keyOf(d))}">${inList ? "V nákupe" : "+ Do nákupu"}${sync.code ? ` <small>(${isShared() ? "spoločný" : "môj"})</small>` : ""}</button>
+      <button class="btn ${isWatched(d) ? "on" : ""}" data-watch="${d._i}">${isWatched(d) ? "Sledované" : "Sledovať"}</button>
       ${link ? `<a class="btn" href="${esc(link)}" target="_blank" rel="noopener">Pozrieť v letáku</a>` : ""}
     </div>`;
   $("#sheet").dataset.idx = d._i;
@@ -783,7 +784,7 @@ function renderList() {
   const open = L().filter(i => !i.done && i.price);
   const seg = sync.code ? `<div class="row seg listseg">
       <button class="chip" data-target="mine" aria-pressed="${state.target !== "shared"}">Môj zoznam${state.mine.filter(i => !i.done).length ? " · " + state.mine.filter(i => !i.done).length : ""}</button>
-      <button class="chip" data-target="shared" aria-pressed="${state.target === "shared"}">👥 Spoločný${state.shared.filter(i => !i.done).length ? " · " + state.shared.filter(i => !i.done).length : ""}</button>
+      <button class="chip" data-target="shared" aria-pressed="${state.target === "shared"}">Spoločný${state.shared.filter(i => !i.done).length ? " · " + state.shared.filter(i => !i.done).length : ""}</button>
     </div>` : "";
   const addForm = `<form class="addrow" id="addForm"><input id="addText" placeholder="Pridať vlastnú položku" autocomplete="off">
       <button class="btn primary">Pridať</button></form>`;
@@ -800,13 +801,13 @@ function renderList() {
           const c = g === "Vlastné" ? null : catOf(i), head = c && c !== lastCat ? `<div class="catsub">${esc(c)}</div>` : "";
           lastCat = c; return head + itemRow(i);
         }).join("");
-      }).join("") || (L().length ? `<div class="empty">Všetko je v košíku 🎉</div>` : `<div class="empty">Nákupný zoznam je prázdny.</div>`)) +
+      }).join("") || (L().length ? `<div class="empty">Všetko je v košíku.</div>` : `<div class="empty">Nákupný zoznam je prázdny.</div>`)) +
       (done.length ? `<div class="group incart">V košíku (${done.length})</div><div class="incart">${done.map(itemRow).join("")}</div>
         <div class="actions" style="justify-content:flex-end"><button class="btn" id="clearDone">Vymazať kúpené</button></div>` : "");
     return;
   }
   $("#view").innerHTML = seg + (isShared() || !sync.code ? syncPanel() : "") +
-    (L().some(i => !i.done) ? `<div class="shopbar"><span class="meta">Idete nakupovať?</span><button class="btn primary" id="shopModeOn">🛒 Režim v obchode</button></div>` : "") +
+    (L().some(i => !i.done) ? `<div class="shopbar"><span class="meta">Idete nakupovať?</span><button class="btn primary" id="shopModeOn">Režim v obchode</button></div>` : "") +
     addForm + `
     ${storeGroups(L()).map(([g, items]) => {
       const left = items.filter(i => !i.done && i.price);
@@ -886,7 +887,7 @@ function render() {
 let searchTimer;  // redraw once typing pauses, not on every letter
 $("#q").addEventListener("input", e => { clearTimeout(searchTimer); searchTimer = setTimeout(() => { state.q = e.target.value; render(); }, 150); });
 // ---------- Filtre (one button instead of three rows of chips)
-const QUICK = [["watched", "👁 Sledované"], ["big", "−30 % a viac"], ["food", "Potraviny"], ["drug", "Drogéria"], ["low", "Historicky najlacnejšie"]];
+const QUICK = [["watched", "Sledované"], ["big", "−30 % a viac"], ["food", "Potraviny"], ["drug", "Drogéria"], ["low", "Historicky najlacnejšie"]];
 const SORTS = [["disc", "Najväčšia zľava"], ["price", "Najnižšia cena"], ["unit", "Najlacnejšie za kg / l"], ["name", "Podľa názvu"]];
 function renderFilters() {
   const cats = CAT_ORDER.filter(c => state.data.deals.some(d => d.category === c));
@@ -1056,7 +1057,7 @@ function handleAction(target) {
   } else if (t.id === "shareList") {
     const text = listText();
     if (navigator.share) navigator.share({ text }).catch(() => {});
-    else navigator.clipboard?.writeText(text).then(() => { t.textContent = "Skopírované ✓"; setTimeout(() => t.textContent = "Zdieľať zoznam", 1500); });
+    else navigator.clipboard?.writeText(text).then(() => { t.textContent = "Skopírované"; setTimeout(() => t.textContent = "Zdieľať zoznam", 1500); });
   } else if (t.id === "clearDone") {
     L().filter(i => i.done).forEach(i => markDeleted(i.key));
     setL(L().filter(i => !i.done)); saveL(); render(); syncSoon();
@@ -1067,7 +1068,7 @@ function handleAction(target) {
   } else if (t.id === "syncShare") {
     const text = `Pridaj sa k nášmu nákupnému zoznamu v appke Akcie: ${shareLink()}`;
     if (navigator.share) navigator.share({ text }).catch(() => {});
-    else navigator.clipboard?.writeText(text).then(() => { t.textContent = "Skopírované ✓"; });
+    else navigator.clipboard?.writeText(text).then(() => { t.textContent = "Skopírované"; });
   }
 }
 
