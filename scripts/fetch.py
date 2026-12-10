@@ -16,11 +16,14 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
+import urllib.error
+import urllib.parse
 import urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 WEEKS = ROOT / "weeks"
-KEEP_WEEKS = 3
+KEEP_DAYS = 3  # weeks/ has one folder per daily run
 UA = {"User-Agent": "Mozilla/5.0 (akcie weekly flyer reader; personal use)"}
 
 FOOD = re.compile(r"(\b\d+(?:[,.]\d+)? ?(?:g|kg|ml|l)\b|cena za|chladen|mrazen|pultov|voľn|čerstv|mäso|syr|"
@@ -28,10 +31,20 @@ FOOD = re.compile(r"(\b\d+(?:[,.]\d+)? ?(?:g|kg|ml|l)\b|cena za|chladen|mrazen|p
                   r"papierov|čistiac|umývačk|šampón|sprchov|zubn|plienk|vrecia na odpad)", re.I)
 
 
-def get(url, binary=False):
-    with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=120) as r:
-        data = r.read()
-    return data if binary else data.decode("utf-8", "replace")
+def get(url, binary=False, tries=3):
+    """Download a URL. Non-ASCII characters in it (Biedronka's file names contain "–") are percent-encoded;
+    a refused or failed request (Tesco sometimes answers GitHub's servers with 403) is retried twice."""
+    url = urllib.parse.quote(url, safe=":/?#[]@!$&'()*+,;=%~")
+    for attempt in range(tries):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=120) as r:
+                data = r.read()
+            return data if binary else data.decode("utf-8", "replace")
+        except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError) as e:
+            code = getattr(e, "code", None)
+            if attempt == tries - 1 or (code is not None and code not in (403, 408, 429) and code < 500):
+                raise
+            time.sleep(10 * (attempt + 1))
 
 
 def iso(d):
@@ -215,6 +228,9 @@ def fetch_biedronka(today, week_dir, metas, errors):
             print(f"{folder}: FAILED {errors[folder]}", file=sys.stderr)
             if not (week_dir / folder / "meta.json").exists():  # never leave a half-made folder behind
                 shutil.rmtree(week_dir / folder, ignore_errors=True)
+                meta = carry_over(folder, week_dir, today)
+                if meta:
+                    metas[folder] = meta
 
 
 # ---------------------------------------------------------------- extraction
@@ -227,6 +243,24 @@ def page_count(pdf):
 def page_text(pdf, p):
     return subprocess.run(["pdftotext", "-f", str(p), "-l", str(p), "-raw", str(pdf), "-"],
                           capture_output=True, text=True).stdout
+
+
+def carry_over(folder, week_dir, today):
+    """After a failed download, keep the newest earlier copy of this folder if its flyer is still valid,
+    so a store doesn't vanish from the app for a day."""
+    if (week_dir / folder / "meta.json").exists():
+        return None
+    for old in sorted((p for p in WEEKS.iterdir() if p.is_dir() and p != week_dir), reverse=True):
+        meta_file = old / folder / "meta.json"
+        if not meta_file.exists():
+            continue
+        meta = json.loads(meta_file.read_text(encoding="utf-8"))
+        if (meta.get("valid_to") or "") < today.isoformat():
+            return None
+        shutil.copytree(old / folder, week_dir / folder, ignore=shutil.ignore_patterns("img"))
+        print(f"{folder}: kept the copy from {old.name} (valid to {meta['valid_to']})")
+        return meta
+    return None
 
 
 def reuse(folder, pdf_url, week_dir):
@@ -347,6 +381,9 @@ def main():
             except Exception as e:  # one broken store must not stop the others
                 errors[folder] = f"{type(e).__name__}: {e}"
                 print(f"{folder}: FAILED {errors[folder]}", file=sys.stderr)
+                meta = carry_over(folder, week_dir, today)
+                if meta:
+                    metas[folder] = meta
     # Kaufland: read the offers straight from its website (structured, no AI step needed).
     for folder, week in (("kaufland", "current"), ("kaufland_next", "next")):
         try:
@@ -370,6 +407,9 @@ def main():
         except Exception as e:
             errors[folder] = f"{type(e).__name__}: {e}"
             print(f"{folder}: FAILED {errors[folder]}", file=sys.stderr)
+            meta = carry_over(folder, week_dir, today)
+            if meta:
+                metas[folder] = meta
 
     fetch_biedronka(today, week_dir, metas, errors)
 
@@ -380,7 +420,7 @@ def main():
     # merge.py keeps every processed (AI) result and marks the week incomplete if any flyer still needs processing.
     subprocess.run([sys.executable, str(ROOT / "scripts" / "merge.py"), str(week_dir)], check=False)
 
-    for old in sorted(p for p in WEEKS.iterdir() if p.is_dir())[:-KEEP_WEEKS]:
+    for old in sorted(p for p in WEEKS.iterdir() if p.is_dir())[:-KEEP_DAYS]:
         shutil.rmtree(old)
     if errors and not metas:
         sys.exit(1)

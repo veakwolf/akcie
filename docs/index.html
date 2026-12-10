@@ -19,150 +19,171 @@
   color-scheme: dark;
   --bg: #121417; --card: #1b1e23; --raised: #262a31; --ink: #eef0f2; --muted: #8d949e; --line: #2a2e35;
   --accent: #4fd1a5; --accent-soft: #163a30; --on-accent: #06261c;
-  --sale: #4fd1a5; --sale-soft: #163a30;
+  --sale: #4fd1a5; --sale-soft: #163a30; --good: #5ee0ae; --warn: #ffb36b;
   --tesco: #ff6b6b; --billa: #f2c14e; --lidl: #6aa8ff; --kaufland: #ff8a4c; --biedronka: #ff5d8f; --watch: #f2c14e; --watch-soft: #2e2715;
+  --on-color: #14100a;   /* dark text on the bright store colours (white was hard to read) */
+  --glass: color-mix(in srgb, var(--bg) 94%, transparent);
   --display: "Manrope", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
-  --body: "Manrope", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --body: var(--display);
   --tabs-h: 62px;
+  --ease: cubic-bezier(.2,.8,.2,1);
 }
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.4 var(--body); -webkit-text-size-adjust: 100%; }
 button, input, select { font: inherit; color: inherit; }
-header { position: sticky; top: 0; z-index: 5;
-  background: color-mix(in srgb, var(--bg) 88%, transparent); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
-  padding: calc(env(safe-area-inset-top) + 12px) 16px 10px; }
-h1 { margin: 0; font: 800 30px/1.1 var(--display); letter-spacing: -0.02em; }
+body.noscroll { position: fixed; left: 0; right: 0; overflow: hidden; }  /* iOS ignores overflow alone */
+
+/* Header (collapses while scrolling the deals; only transform/opacity animate) */
+header { position: sticky; top: 0; z-index: 5; background: var(--glass); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+  padding: calc(env(safe-area-inset-top) + 12px) 16px 10px;
+  transition: transform .3s var(--ease), opacity .25s ease; will-change: transform; }
+header.compact { transform: translateY(-105%); opacity: 0; pointer-events: none; }
+header.small h1 { font-size: 26px; }
+h1 { margin: 0; font: 800 32px/1.05 var(--display); letter-spacing: -0.03em; }
 .sub { color: var(--muted); font-size: 13px; margin-top: 4px; }
-.sname { font-weight: 700; }
+.minibar { position: fixed; top: 0; left: 0; right: 0; z-index: 6; padding: calc(env(safe-area-inset-top) + 10px) 16px 10px;
+  background: var(--glass); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 10px; cursor: pointer;
+  transform: translateY(-105%); transition: transform .3s var(--ease); }
+.minibar.show { transform: translateY(0); }
+.minibar b { font: 800 20px/1 var(--display); letter-spacing: -0.01em; }
+.minibar span { color: var(--muted); font-size: 13px; margin-left: auto; }
+
+/* Search, chips, selects */
 .search { width: 100%; margin-top: 12px; padding: 12px 16px; border-radius: 14px; border: 1px solid transparent;
-  background: var(--raised); font-size: 16px; outline: none; }
+  background: var(--card); font-size: 16px; outline: none; }
 .search:focus { border-color: var(--accent); }
 .search::placeholder { color: var(--muted); }
 .row { display: flex; gap: 8px; overflow-x: auto; margin-top: 10px; scrollbar-width: none; }
 .row::-webkit-scrollbar { display: none; }
-.chip { flex: none; padding: 8px 14px; border-radius: 999px; border: 0; background: var(--raised);
-  font-size: 14px; font-weight: 600; white-space: nowrap; color: var(--ink); }
-.chip[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
-.sname.Tesco, .shopchip.Tesco { color: var(--tesco); }
-.sname.Billa, .shopchip.Billa { color: var(--billa); }
-.sname.Lidl, .shopchip.Lidl { color: var(--lidl); }
-.sname.Kaufland, .shopchip.Kaufland { color: var(--kaufland); }
-.sname.Biedronka, .shopchip.Biedronka { color: var(--biedronka); }
-.shopchip.Kaufland[aria-pressed="true"] { background: var(--kaufland); color: #fff; }
-.shopchip.Biedronka[aria-pressed="true"] { background: var(--biedronka); color: #fff; }
-.shopchip.Tesco[aria-pressed="true"] { background: var(--tesco); color: #fff; }
-.shopchip.Billa[aria-pressed="true"] { background: var(--billa); color: #1a1405; }
-.shopchip.Lidl[aria-pressed="true"] { background: var(--lidl); color: #fff; }
+.seg { margin: 10px 0 0; }
+.listseg { margin: 4px 0 10px; }
+.chip { flex: none; padding: 8px 14px; border-radius: 999px; border: 0; background: var(--card);
+  font-size: 14px; font-weight: 600; white-space: nowrap; color: #c9ced5; }
+.chip[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
 select.chip { appearance: none; -webkit-appearance: none; padding-right: 30px;
   background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
   background-position: calc(100% - 16px) 55%, calc(100% - 11px) 55%; background-size: 5px 5px; background-repeat: no-repeat; }
+
+/* Store colours */
+.store, .sname, .shopchip { text-transform: uppercase; }
+.store { font-size: 12px; font-weight: 800; letter-spacing: .06em; }
+.sname { font-weight: 700; }
+.Tesco:is(.store, .sname, .shopchip) { color: var(--tesco); }
+.Billa:is(.store, .sname, .shopchip) { color: var(--billa); }
+.Lidl:is(.store, .sname, .shopchip) { color: var(--lidl); }
+.Kaufland:is(.store, .sname, .shopchip) { color: var(--kaufland); }
+.Biedronka:is(.store, .sname, .shopchip) { color: var(--biedronka); }
+.shopchip[aria-pressed="true"] { color: var(--on-color); }
+.shopchip.Tesco[aria-pressed="true"] { background: var(--tesco); }
+.shopchip.Billa[aria-pressed="true"] { background: var(--billa); }
+.shopchip.Lidl[aria-pressed="true"] { background: var(--lidl); }
+.shopchip.Kaufland[aria-pressed="true"] { background: var(--kaufland); }
+.shopchip.Biedronka[aria-pressed="true"] { background: var(--biedronka); }
+#emp[aria-pressed="true"] { background: var(--tesco); color: var(--on-color); }
+
+/* Layout */
 main { padding: 4px 16px calc(env(safe-area-inset-bottom) + var(--tabs-h) + 24px); max-width: 720px; margin: 0 auto; }
 .notice { background: var(--watch-soft); border-radius: 14px; padding: 12px 14px; font-size: 14px; margin: 6px 0 4px; }
-.count { color: var(--muted); font-size: 13px; margin: 4px 2px 8px; }
-.deal { background: var(--card); border-radius: 18px; padding: 14px 14px 12px; margin-bottom: 10px;
-  display: grid; grid-template-columns: 1fr auto; gap: 3px 14px; border: 1px solid var(--line); }
-.deal.watched { border-color: var(--watch); box-shadow: 0 0 0 1px var(--watch) inset; }
-.deal.expired { opacity: .5; }
-.store { font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
-.store.Tesco { color: var(--tesco); } .store.Billa { color: var(--billa); } .store.Lidl { color: var(--lidl); } .store.Kaufland { color: var(--kaufland); } .store.Biedronka { color: var(--biedronka); }
-.name { font-weight: 650; font-size: 16px; line-height: 1.3; overflow-wrap: anywhere; }
+.notice.offline { background: var(--raised); }
+.empty { text-align: center; color: var(--muted); padding: 48px 10px; }
 .meta { color: var(--muted); font-size: 13px; }
-.note { font-size: 13px; color: var(--sale); }
-.prices { text-align: right; grid-column: 2; grid-row: 1 / span 3; align-self: start; display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
-.deal > :not(.prices) { grid-column: 1; }
-.deal > .actions { grid-column: 1 / -1; }
-.price { font: 800 24px/1 var(--display); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.group { font-weight: 700; margin: 16px 2px 8px; display: flex; justify-content: space-between; }
+.group .meta { font-weight: 500; }
+
+/* Store sections */
+.shop { margin-bottom: 4px; }
+.shop > summary { list-style: none; display: flex; align-items: baseline; gap: 10px; padding: 16px 2px 10px; cursor: pointer;
+  position: sticky; top: var(--hdr, 0px); z-index: 2; transition: top .3s var(--ease);
+  background: var(--glass); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
+.shop > summary::-webkit-details-marker { display: none; }
+.shop > summary .store { font: 800 22px/1 var(--display); letter-spacing: 0.01em; }
+.shop > summary::after { content: "▾"; margin-left: auto; color: var(--muted); transition: transform .15s; }
+.shop:not([open]) > summary::after { transform: rotate(-90deg); }
+.showexp { margin: 2px 0 10px; }
+
+/* Deal card */
+.deal { background: var(--card); border-radius: 20px; padding: 14px 12px 14px 16px; margin-bottom: 8px; cursor: pointer;
+  display: grid; grid-template-columns: 1fr auto 32px; gap: 2px 10px; align-items: center;
+  content-visibility: auto; contain-intrinsic-size: auto 120px; }  /* off-screen cards skip layout */
+.deal:active { transform: scale(.99); }
+.deal.watched { box-shadow: 0 0 0 1.5px var(--watch) inset; }
+.deal.expired { opacity: .5; }
+.deal > * { grid-column: 1; }
+.deal > .prices { grid-column: 2; grid-row: 1 / span 3; align-self: start; text-align: right;
+  display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.deal > .btncol { grid-column: 3; grid-row: 1 / span 3; display: flex; flex-direction: column; gap: 4px; }
+.name { font-weight: 700; font-size: 16px; line-height: 1.3; overflow-wrap: anywhere; }
+.note { font-size: 13px; color: var(--warn); }
+.catx { color: #9aa3ff; font-weight: 600; }
+.price { font: 800 26px/1 var(--display); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.price.emp { color: var(--tesco); }
 .old { color: var(--muted); text-decoration: line-through; font-size: 13px; font-variant-numeric: tabular-nums; }
-.pct { display: inline-block; background: var(--sale-soft); color: var(--sale); font-weight: 800; font-size: 13px;
-  border-radius: 8px; padding: 2px 8px; }
-.club { font-size: 12px; font-weight: 600; color: var(--accent); background: var(--accent-soft); border-radius: 8px; padding: 2px 8px; display: inline-block; }
+.oldrow { display: flex; gap: 6px; align-items: center; }
+.pct { display: inline-block; color: var(--sale); font-weight: 800; font-size: 14px; }
+.club { display: inline-block; font-size: 12px; font-weight: 600; color: #b6bcff; background: #22263a; border-radius: 8px; padding: 2px 8px; }
+.club.empTag { color: var(--tesco); background: transparent; box-shadow: inset 0 0 0 1px var(--tesco); }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 3px; }
+.unitp { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.tag { font-size: 11px; font-weight: 800; border-radius: 6px; padding: 2px 7px; letter-spacing: .02em; }
+.tag.best { background: #1d3b2c; color: var(--good); }
+.tag.hist { background: var(--raised); color: var(--muted); }
+.tag.soon { background: #3a1f1f; color: #ff8f8f; }
+.cat { font-size: 11px; font-weight: 700; letter-spacing: .03em; color: var(--muted); background: var(--raised); border-radius: 6px; padding: 2px 7px; text-transform: none; }
+.addbtn { width: 32px; height: 32px; border-radius: 50%; border: 0; background: var(--raised); color: var(--ink);
+  font-size: 20px; font-weight: 600; line-height: 1; display: grid; place-items: center; }
+.addbtn.on { background: var(--accent); color: var(--on-accent); font-size: 16px; }
+.addbtn.eye.on { background: var(--watch); color: var(--on-color); }
+.addbtn svg { pointer-events: none; }
+
+/* Buttons */
 .actions { display: flex; gap: 8px; margin-top: 8px; }
 .btn { border: 0; background: var(--raised); border-radius: 12px; padding: 8px 14px; font-size: 14px; font-weight: 600; min-height: 36px; }
 .btn.on { background: var(--accent-soft); color: var(--accent); }
 .btn.primary { background: var(--accent); color: var(--on-accent); }
+
+/* Bottom tabs */
 nav { position: fixed; bottom: 0; left: 0; right: 0; z-index: 6; display: grid; grid-template-columns: repeat(3, 1fr);
   height: calc(var(--tabs-h) + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom);
-  background: color-mix(in srgb, var(--bg) 88%, transparent); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
-  border-top: 1px solid var(--line); }
+  background: var(--glass); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border-top: 1px solid var(--line); }
 nav button { border: 0; background: none; font-size: 13px; font-weight: 600; color: var(--muted); }
-nav button[aria-current="page"] { color: var(--accent); }
-nav button[aria-current="page"]::before { content: ""; display: block; width: 24px; height: 3px; border-radius: 2px;
-  background: var(--accent); margin: 0 auto 6px; }
-nav .badge { display: inline-block; min-width: 18px; padding: 0 5px; border-radius: 9px; background: var(--sale); color: #fff; font-size: 11px; margin-left: 4px; }
-.empty { text-align: center; color: var(--muted); padding: 48px 10px; }
-.group { font-weight: 700; margin: 16px 2px 8px; display: flex; justify-content: space-between; }
-.item { display: flex; gap: 12px; align-items: center; background: var(--card); border: 1px solid var(--line);
-  border-radius: 16px; padding: 12px 14px; margin-bottom: 8px; }
+nav button[aria-current="page"] { color: var(--ink); }
+nav button[aria-current="page"]::before { content: ""; display: block; width: 24px; height: 3px; border-radius: 2px; background: var(--accent); margin: 0 auto 6px; }
+nav .badge { display: inline-block; min-width: 18px; padding: 0 5px; border-radius: 9px; background: var(--sale); color: var(--on-accent); font-size: 11px; font-weight: 800; margin-left: 4px; }
+
+/* Shopping list and watch list */
+.item { display: flex; gap: 12px; align-items: center; background: var(--card); border-radius: 16px; padding: 12px 14px; margin-bottom: 8px; }
 .item input { width: 22px; height: 22px; accent-color: var(--accent); flex: none; }
 .item .grow { flex: 1; min-width: 0; }
 .item.done .name { text-decoration: line-through; color: var(--muted); }
+.item.done .qty { opacity: .5; }
 .qty { display: flex; align-items: center; gap: 2px; flex: none; background: var(--raised); border-radius: 999px; padding: 2px; }
 .qty span { min-width: 20px; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
 .qbtn { width: 30px; height: 30px; border: 0; border-radius: 50%; background: transparent; color: var(--ink); font-size: 18px; line-height: 1; }
 .qbtn:active { background: var(--card); }
-.item.done .qty { opacity: .5; }
+.minwarn { font-size: 12px; color: var(--warn); margin-top: 2px; }
+.cheaper { font-size: 12px; color: var(--good); margin-top: 2px; }
 .x { border: 0; background: none; color: var(--muted); font-size: 20px; padding: 4px 8px; }
 .addrow { display: flex; gap: 8px; margin: 8px 0 14px; }
 .addrow input { flex: 1; padding: 12px 14px; border-radius: 14px; border: 1px solid transparent; background: var(--raised); min-width: 0; outline: none; }
 .addrow input:focus { border-color: var(--accent); }
 .kw { display: inline-flex; align-items: center; gap: 4px; background: var(--watch-soft); border-radius: 999px; padding: 4px 4px 4px 14px; margin: 0 6px 6px 0; font-size: 14px; font-weight: 600; }
-.total { text-align: right; color: var(--muted); font-size: 14px; margin-top: 8px; }
-.shop { margin-bottom: 4px; }
-.price.emp { color: var(--tesco); }
-.club.empTag { color: var(--tesco); background: transparent; box-shadow: inset 0 0 0 1px var(--tesco); }
-#emp[aria-pressed="true"] { background: var(--tesco); color: #fff; }
-.shop > summary { list-style: none; display: flex; align-items: baseline; gap: 10px; padding: 16px 2px 10px; cursor: pointer;
-  position: sticky; top: var(--hdr, 0px); z-index: 2;
-  background: color-mix(in srgb, var(--bg) 92%, transparent); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
-.shop > summary::-webkit-details-marker { display: none; }
-.shop > summary .store { font: 800 20px/1 var(--display); letter-spacing: -0.01em; text-transform: none; }
-.shop > summary::after { content: "▾"; margin-left: auto; color: var(--muted); transition: transform .15s; }
-.shop:not([open]) > summary::after { transform: rotate(-90deg); }
-.deal { grid-template-columns: 1fr auto 32px; padding: 11px 10px 11px 14px; margin-bottom: 8px; border-radius: 16px; gap: 2px 10px; align-items: center; }
-.deal > .btncol { grid-column: 3; grid-row: 1 / span 3; display: flex; flex-direction: column; gap: 4px; }
-.prices { grid-column: 2; gap: 4px; }
-.price { font-size: 21px; }
-.name { font-size: 15px; }
-.oldrow { display: flex; gap: 6px; align-items: center; }
-.addbtn { width: 32px; height: 32px; border-radius: 50%; border: 0; background: var(--raised); color: var(--ink);
-  font-size: 20px; font-weight: 600; line-height: 1; display: grid; place-items: center; }
-.addbtn.on { background: var(--accent); color: var(--on-accent); font-size: 16px; }
-.addbtn.eye.on { background: var(--watch); color: #1a1405; }
-.addbtn svg { pointer-events: none; }
-.tags { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 3px; }
-.unitp { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
-.tag { font-size: 11px; font-weight: 800; border-radius: 6px; padding: 2px 7px; letter-spacing: .02em; }
-.tag.best { background: #1d3b2c; color: #5ee0ae; }
-.tag.hist { background: var(--raised); color: var(--muted); }
-.tag.soon { background: var(--sale-soft); color: var(--sale); }
-.seg { margin: 10px 0 0; }
 .summary { display: flex; justify-content: flex-end; gap: 22px; margin: 14px 2px 4px; }
 .summary > div { display: flex; flex-direction: column; align-items: flex-end; }
 .summary b { font: 800 22px/1.1 var(--display); }
-.summary .savings { color: #5ee0ae; }
-.group .meta { font-weight: 500; }
-.listseg { margin: 4px 0 10px; }
-.syncbox { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; margin: 6px 0 10px; }
+.summary .savings { color: var(--good); }
+.plan, .syncbox { background: var(--card); border-radius: 16px; padding: 12px 14px; }
+.plan { margin: 14px 0 4px; }
+.plan b { font-weight: 700; }
+.plan .meta { margin-top: 4px; }
+.syncbox { margin: 6px 0 10px; }
 .syncbox > summary { font-weight: 650; cursor: pointer; list-style: none; }
 .syncbox > summary::-webkit-details-marker { display: none; }
 .syncbox p { margin: 10px 0 4px; }
 .syncbox .code { font-family: ui-monospace, Menlo, monospace; letter-spacing: .03em; user-select: all; }
-/* Collapsing header: only transform/opacity animate, so the list underneath never shifts. */
-header { transition: transform .3s cubic-bezier(.2,.8,.2,1), opacity .25s ease; will-change: transform; }
-header.compact { transform: translateY(-105%); opacity: 0; pointer-events: none; }
-.minibar { position: fixed; top: 0; left: 0; right: 0; z-index: 6; padding: calc(env(safe-area-inset-top) + 10px) 16px 10px;
-  background: color-mix(in srgb, var(--bg) 88%, transparent); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
-  border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 10px; cursor: pointer;
-  transform: translateY(-105%); transition: transform .3s cubic-bezier(.2,.8,.2,1); }
-.minibar.show { transform: translateY(0); }
-.minibar b { font: 800 20px/1 var(--display); letter-spacing: -0.01em; }
-.minibar span { color: var(--muted); font-size: 13px; margin-left: auto; }
-.shop > summary { transition: top .3s cubic-bezier(.2,.8,.2,1); }
-.cat { font-size: 11px; font-weight: 700; letter-spacing: .03em; color: var(--muted); background: var(--raised);
-  border-radius: 6px; padding: 2px 7px; text-transform: none; }
-.deal { cursor: pointer; }
-.deal:active { transform: scale(.99); }
+
+/* Detail sheet */
 .sheet-back { position: fixed; inset: 0; background: rgba(0,0,0,.55); z-index: 20; opacity: 0; transition: opacity .2s ease; }
 .sheet-back.open { opacity: 1; }
 .sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 21; max-height: 86vh; overflow-y: auto;
@@ -184,37 +205,6 @@ header.compact { transform: translateY(-105%); opacity: 0; pointer-events: none;
 .sactions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
 .sactions .btn { flex: 1 1 auto; text-align: center; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; }
 .sactions small { opacity: .75; font-weight: 500; }
-body.noscroll { overflow: hidden; }
-.catx { color: #a99cff; font-weight: 600; }
-/* Cheaper elsewhere */
-.cheaper { font-size: 12px; color: #5ee0ae; margin-top: 2px; }
-.plan { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; margin: 14px 0 4px; }
-.plan b { font-weight: 700; }
-.plan .meta { margin-top: 4px; }
-/* "Večer" theme: graphite, borderless cards, larger prices, green for savings */
-header, .minibar, nav, .shop > summary { background: color-mix(in srgb, var(--bg) 94%, transparent); }
-h1 { font: 800 32px/1.05 var(--display); letter-spacing: -0.03em; }
-.deal { border: 0; border-radius: 20px; padding: 14px 12px 14px 16px; }
-.deal.watched { box-shadow: 0 0 0 1.5px var(--watch) inset; }
-.price { font: 800 26px/1 var(--display); letter-spacing: -0.03em; }
-.pct { background: transparent; padding: 0; font-size: 14px; }
-.name { font-weight: 700; font-size: 16px; }
-.note { color: #ffb36b; }
-.chip { background: var(--card); color: #c9ced5; }
-.chip[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
-.search { background: var(--card); }
-.addbtn { background: var(--raised); }
-.addbtn.on { background: var(--accent); color: var(--on-accent); }
-.shop > summary .store { font: 800 22px/1 var(--display); }
-.catx { color: #9aa3ff; }
-.club { background: #22263a; color: #b6bcff; }
-.tag.soon { background: #3a1f1f; color: #ff8f8f; }
-.item, .syncbox, .plan { border: 0; }
-nav button[aria-current="page"] { color: var(--ink); }
-nav button[aria-current="page"]::before { background: var(--accent); }
-/* Store names in capitals (BILLA, LIDL, …) */
-.store, .sname, .shopchip { text-transform: uppercase; }
-.shop > summary .store { text-transform: uppercase; letter-spacing: 0.01em; }
 </style>
 </head>
 <body>
@@ -262,6 +252,7 @@ const norm = s => String(s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLow
 const eur = n => n == null ? "" : n.toFixed(2).replace(".", ",") + " €";
 const today = new Date().toISOString().slice(0, 10);
 const fmtDate = s => { if (!s) return ""; const [y, m, d] = s.split("-"); return `${+d}.${+m}.`; };
+const fmtRange = (a, b) => !a ? "" : !b || a === b ? fmtDate(a) : `${fmtDate(a)}–${fmtDate(b)}`;
 
 function load(key, fallback) { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } }
 function save(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch {} }
@@ -270,6 +261,7 @@ const state = {
   data: { deals: [], stores: {} }, tab: "deals",
   week: "now", quick: new Set(load("akcie.quick", [])), q: "", stores: new Set(load("akcie.stores", [])), cat: load("akcie.cat", ""), sort: load("akcie.sort", "disc"),
   shared: load("akcie.list", []), mine: load("akcie.mylist", []), target: load("akcie.target", "mine"), watch: load("akcie.watch", []), emp: load("akcie.emp", false),
+  showEnded: new Set(),  // stores whose ended deals are shown (hidden by default)
 };
 const EMP_DISCOUNT = 0.15;
 // Employee card: 15 % on top of the best card price (Clubcard/coupon price if the deal has one).
@@ -277,9 +269,22 @@ const empPrice = d => d.store === "Tesco" && state.emp
   ? Math.round((d.club_price ?? d.price) * (1 - EMP_DISCOUNT) * 100) / 100 : null;
 const payPrice = d => empPrice(d) ?? d.price;
 const keyOf = d => `${d.store}|${d.name}|${d.price}`;
-const watchHit = (d, w) => { const t = norm(d.name + " " + (d.brand || "")); return norm(w).split(/\s+/).filter(Boolean).every(p => t.includes(p)); };
+// Watch keywords: every word must appear in the product's name or brand; punctuation is ignored ("Coca-Cola," = "coca cola").
+const words = s => norm(s).replace(/[^a-z0-9%]+/g, " ").trim();
+const watchHit = (d, w) => { const t = " " + words(d.name + " " + (d.brand || "")) + " "; return words(w).split(" ").filter(Boolean).every(p => t.includes(p)); };
 const isWatched = d => state.watch.some(w => watchHit(d, w));
-const expired = d => d.valid_to && d.valid_to < today;
+// Keyword offered when watching from a card: the first two words before any comma, without sizes or percentages.
+const suggestKeyword = d => d.name.split(",")[0].replace(/\d+(?:[.,]\d+)?\s?(%|kg|g|ml|l|ks)?(?=\s|$)/gi, " ")
+  .split(/\s+/).filter(w => w.length > 1).slice(0, 2).join(" ") || d.name;
+const expired = d => !!d.valid_to && d.valid_to < today;
+// "pri kúpe od 2 ks", "pri kúpe 2 ks (1 + 1)": the deal price needs at least that many pieces.
+const minQty = d => { const m = /pri kúpe (?:od )?(\d+)\s?ks/i.exec(d?.note || ""); return m ? Math.max(1, +m[1]) : 1; };
+// Dates shown for a store: once its next flyer has started (Kaufland on Thursday), show that one.
+const storeRange = s => { const v = state.data.stores?.[s] || {};
+  return v.next_from && v.next_from <= today ? [v.next_from, v.next_to] : [v.valid_from, v.valid_to]; };
+// Dates of the flyer a deal came from (current or next-week folder), to spot deals with their own dates.
+const flyerRange = d => { const v = state.data.stores?.[d.store] || {};
+  return d.upcoming ? [v.next_from, v.next_to] : [v.valid_from, v.valid_to]; };
 const tomorrow = new Date(Date.now() + 864e5).toISOString().slice(0, 10);
 const isNext = d => d.upcoming && d.valid_from && d.valid_from > today;
 const unitPay = d => d.unit_price == null ? null : Math.round(d.unit_price * payPrice(d) / d.price * 100) / 100;
@@ -299,9 +304,9 @@ const endsTag = d => d.valid_to === today ? "končí dnes" : d.valid_to === tomo
 const SB_URL = "https://dlbgfzjgkuwubomihkux.supabase.co";
 const SB_KEY = "sb_publishable_mp28D-V0T8ZAHW410MStGw_KWIFq5Dw";
 const sync = { code: load("akcie.code", ""), status: "", busy: false, timer: null };
+// Only the shopping list is shared; "Môj zoznam" and the watch list stay on this phone.
 // Deleted items are kept as tombstones for a while so a delete on one phone wins over an old copy on another.
-let tomb = load("akcie.tomb", {});            // key -> time of deletion
-let watchMeta = load("akcie.watchMeta", {});  // keyword -> time added
+let tomb = load("akcie.tomb", {});            // "l:" + item key -> time of deletion
 const now = () => Date.now();
 
 async function rpc(fn, body) {
@@ -319,17 +324,12 @@ function localDoc() {
 function mergeDocs(a, b) {
   const tombs = { ...(a.tomb || {}) };
   for (const [k, t] of Object.entries(b.tomb || {})) tombs[k] = Math.max(tombs[k] || 0, t);
-  const weekAgo = now() - 30 * 864e5;
-  for (const k of Object.keys(tombs)) if (tombs[k] < weekAgo) delete tombs[k];
+  const cutoff = now() - 30 * 864e5;  // forget tombstones after 30 days
+  for (const k of Object.keys(tombs)) if (!k.startsWith("l:") || tombs[k] < cutoff) delete tombs[k];
   const list = new Map();
   for (const i of [...(a.list || []), ...(b.list || [])]) {
     const cur = list.get(i.key);
     if (!cur || (i.t || 0) > (cur.t || 0)) list.set(i.key, i);
-  }
-  const watch = new Map();
-  for (const w of [...(a.watch || []), ...(b.watch || [])]) {
-    const cur = watch.get(w.w);
-    if (!cur || (w.t || 0) > (cur.t || 0)) watch.set(w.w, w);
   }
   return {
     list: [...list.values()].filter(i => !(tombs["l:" + i.key] > (i.t || 0))),
@@ -383,7 +383,7 @@ if (!sync.code && state.shared.length && !state.mine.length) { state.mine = stat
 
 function syncPanel() {
   if (!sync.code) return `<details class="syncbox"><summary>👥 Zdieľať zoznam</summary>
-    <p class="meta">Vznikne spoločný nákupný zoznam pre všetkých, ktorí majú rovnaký kód. Tvoj vlastný zoznam a sledované ostanú len tvoje.</p>
+    <p class="meta">Vznikne spoločný nákupný zoznam pre všetkých, ktorí majú rovnaký kód. Tvoj vlastný zoznam a sledované ostanú len v tomto telefóne.</p>
     <div class="actions"><button class="btn primary" id="syncNew">Vytvoriť zdieľaný zoznam</button></div>
     <form class="addrow" id="joinForm"><input id="joinText" placeholder="alebo zadaj kód, napr. ab12-cd34-…" autocomplete="off">
       <button class="btn">Pripojiť</button></form></details>`;
@@ -400,11 +400,14 @@ let images = {};
 const sized = (u, small) => !u ? null : u.includes("digitalcontent.api.tesco.com") ? u.replace(/\?w=\d+/, "") + (small ? "?w=150" : "?w=540")
   : u.includes("kaufland.media") ? u.split("?")[0] : u;  // Kaufland's server rejects size parameters
 const imgFor = (d, small) => sized(d.image || (images[imgKey(d.name)] || {}).url, small);
-fetch("images.json?v=" + Date.now(), { cache: "no-store" }).then(r => r.ok ? r.json() : {}).then(j => { images = j; render(); }).catch(() => {});
+// Photos are only shown in the detail sheet, so loading them never redraws the list.
+fetch("images.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : {}).then(j => {
+  images = j; if (!$("#sheet").hidden) openSheet(state.data.deals[+$("#sheet").dataset.idx]);
+}).catch(() => {});
 
 async function init() {
   try {
-    const r = await fetch("deals.json?v=" + Date.now(), { cache: "no-store" });
+    const r = await fetch("deals.json", { cache: "no-cache" });  // asks the server; unchanged file = quick 304
     state.data = await r.json();
     state.data.deals.forEach((d, i) => d._i = i);
   } catch (e) {
@@ -424,10 +427,8 @@ async function init() {
   $("#weeks").innerHTML = hasNext ? `<button class="chip" data-week="now" aria-pressed="true">Tento týždeň</button>
     <button class="chip" data-week="next" aria-pressed="false">Budúci týždeň${nextFrom ? " · od " + fmtDate(nextFrom) : ""}</button>` : "";
   $("#weeks").style.display = hasNext ? "" : "none";
-  $("#validity").innerHTML = stores.map(s => {
-    const v = state.data.stores[s] || {};
-    return `<b class="sname ${esc(s)}">${esc(s)}</b> ${v.valid_from ? fmtDate(v.valid_from) + "–" + fmtDate(v.valid_to) : ""}`;
-  }).join(' <span style="opacity:.4">|</span> ') || "Zatiaľ žiadne akcie";
+  $("#validity").innerHTML = stores.map(s => `<b class="sname ${esc(s)}">${esc(s)}</b> ${fmtRange(...storeRange(s))}`)
+    .join(' <span style="opacity:.4">|</span> ') || "Zatiaľ žiadne akcie";
   render();
   syncNow();
 }
@@ -455,9 +456,9 @@ function filtered() {
 
 function dealCard(d, showStore = true) {
   const inList = L().some(i => i.key === keyOf(d));
-  const sv = state.data.stores?.[d.store] || {};
-  const differs = (d.valid_from && d.valid_from !== sv.valid_from) || (d.valid_to && d.valid_to !== sv.valid_to);
-  const dates = differs ? `len ${fmtDate(d.valid_from || sv.valid_from)}–${fmtDate(d.valid_to || sv.valid_to)}` : "";
+  const [ff, ft] = flyerRange(d);
+  const differs = (d.valid_from && d.valid_from !== ff) || (d.valid_to && d.valid_to !== ft);
+  const dates = differs ? `len ${fmtRange(d.valid_from || ff, d.valid_to || ft)}` : "";
   return `<article class="deal ${isWatched(d) ? "watched" : ""} ${expired(d) ? "expired" : ""}" data-idx="${d._i}">
     ${showStore || expired(d) ? `<div>${showStore ? `<span class="store ${esc(d.store)}">${esc(d.store)}</span>` : ""}${expired(d) ? ' <span class="meta">skončila</span>' : ""}</div>` : ""}
     <div class="prices">
@@ -481,7 +482,7 @@ function dealCard(d, showStore = true) {
       ${unitText(d) ? `<span class="unitp">${unitText(d)}</span>` : ""}</div>` : ""}
     ${d.note ? `<div class="note">${esc(d.note)}</div>` : ""}
     <div class="btncol">
-      <button class="addbtn eye ${isWatched(d) ? "on" : ""}" data-watchname="${esc(d.name)}" aria-label="${isWatched(d) ? "Prestať sledovať" : "Sledovať"}">${EYE}</button>
+      <button class="addbtn eye ${isWatched(d) ? "on" : ""}" data-watch="${d._i}" aria-label="${isWatched(d) ? "Prestať sledovať" : "Sledovať"}">${EYE}</button>
       <button class="addbtn ${inList ? "on" : ""}" data-add="${esc(keyOf(d))}" aria-label="${inList ? "Odobrať z nákupu" : "Pridať do nákupu"}">${inList ? "✓" : "+"}</button>
     </div>
   </article>`;
@@ -496,8 +497,8 @@ function flyerLink(d) {
 }
 function openSheet(d) {
   const inList = L().some(i => i.key === keyOf(d));
-  const sv = state.data.stores?.[d.store] || {};
-  const from = d.valid_from || sv.valid_from, to = d.valid_to || sv.valid_to;
+  const [ff, ft] = flyerRange(d);
+  const from = d.valid_from || ff, to = d.valid_to || ft;
   const h = d.hist, ht = histTag(d), link = flyerLink(d);
   const row = (label, value) => value ? `<div class="srow"><span>${label}</span><b>${value}</b></div>` : "";
   $("#sheet").innerHTML = `
@@ -518,24 +519,32 @@ function openSheet(d) {
       ${row(d.club_price != null && d.club_price < d.price ? (STORE_CLUB[d.store] || "S kartou") : "", d.club_price != null && d.club_price < d.price ? eur(d.club_price) : "")}
       ${empPrice(d) != null ? row("So zamestnaneckou kartou", eur(empPrice(d))) : ""}
       ${row("Cena za jednotku", unitText(d))}
-      ${row("Platí", from ? `${fmtDate(from)}–${fmtDate(to)}${endsTag(d) ? " · " + endsTag(d) : ""}` : "")}
+      ${row("Platí", from ? `${fmtRange(from, to)}${endsTag(d) ? " · " + endsTag(d) : ""}` : "")}
       ${h ? row("Doteraz najnižšia", `${eur(h.min)} <small>(od ${fmtDate(h.since)}, ${h.n}× v akcii)</small>`) : ""}
       ${h ? row("Minulá akcia", eur(h.last)) : ""}
     </div>
     ${ht ? `<div class="tags"><span class="tag ${ht.good ? "best" : "hist"}">${ht.text}</span></div>` : ""}
     <div class="sactions">
       <button class="btn ${inList ? "on" : "primary"}" data-add="${esc(keyOf(d))}">${inList ? "✓ V nákupe" : "+ Do nákupu"}${sync.code ? ` <small>(${isShared() ? "spoločný" : "môj"})</small>` : ""}</button>
-      <button class="btn ${isWatched(d) ? "on" : ""}" data-watchname="${esc(d.name)}">${isWatched(d) ? "Sledované ✓" : "Sledovať"}</button>
+      <button class="btn ${isWatched(d) ? "on" : ""}" data-watch="${d._i}">${isWatched(d) ? "Sledované ✓" : "Sledovať"}</button>
       ${link ? `<a class="btn" href="${esc(link)}" target="_blank" rel="noopener">Pozrieť v letáku</a>` : ""}
     </div>`;
   $("#sheet").dataset.idx = d._i;
+  if (!$("#sheet").hidden) return;  // already open: content refreshed only
   $("#sheet").hidden = false; $("#sheetBack").hidden = false;
   requestAnimationFrame(() => { $("#sheet").classList.add("open"); $("#sheetBack").classList.add("open"); });
-  document.body.classList.add("noscroll");
+  lockScroll(true);
+}
+// iOS scrolls the page behind a sheet unless the body is pinned in place; remember where the list was.
+let lockedY = 0;
+function lockScroll(on) {
+  if (on) { lockedY = window.scrollY; document.body.style.top = `-${lockedY}px`; document.body.classList.add("noscroll"); }
+  else { document.body.classList.remove("noscroll"); document.body.style.top = ""; window.scrollTo(0, lockedY); }
 }
 function closeSheet() {
+  if ($("#sheet").hidden) return;
   $("#sheet").classList.remove("open"); $("#sheetBack").classList.remove("open");
-  document.body.classList.remove("noscroll");
+  lockScroll(false);
   setTimeout(() => { $("#sheet").hidden = true; $("#sheetBack").hidden = true; }, 220);
 }
 
@@ -565,7 +574,10 @@ function alternatives(d) {
     .sort((x, y) => (unitPay(x) ?? payPrice(x)) - (unitPay(y) ?? payPrice(y)));
 }
 const qtyOf = i => Math.max(1, i.qty || 1);
-const dealOfItem = i => state.data.deals.find(d => keyOf(d) === i.key);
+const dealOfItem = i => { const all = state.data.deals.filter(d => keyOf(d) === i.key); return all.find(d => !expired(d)) || all[0]; };
+const minOf = i => i.min || minQty(dealOfItem(i));
+// Below the minimum ("pri kúpe od 2 ks") the deal price doesn't apply: count the regular price.
+const itemPrice = i => i.price != null && qtyOf(i) < minOf(i) && i.old_price ? i.old_price : i.price;
 const closed = new Set(load("akcie.closed", []));
 
 function renderDeals() {
@@ -582,23 +594,26 @@ function renderDeals() {
   }
   const rulesNote = state.data.complete === false || state.data.source === "rules"
     ? `<div class="notice">Nové letáky ešte nie sú spracované naplno – niektoré akcie chýbajú. Úplný zoznam pribudne po týždennom spracovaní.</div>` : "";
+  const offline = navigator.onLine === false
+    ? `<div class="notice offline">Si offline – vidíš akcie uložené v telefóne${state.data.generated ? ` (z ${fmtDate(state.data.generated.slice(0, 10))})` : ""}.</div>` : "";
   const stores = [...new Set([...STORE_ORDER, ...list.map(d => d.store)])].filter(s => list.some(d => d.store === s));
   const sections = stores.map(s => {
     const items = list.filter(d => d.store === s);
+    const live = items.filter(d => !expired(d)), ended = items.length - live.length;
     const v = state.data.stores?.[s] || {};
+    const range = state.week === "next" ? fmtRange(v.next_from, v.next_to) : fmtRange(...storeRange(s));
     const open = state.q || !closed.has(s);
     return `<details class="shop" data-shop="${esc(s)}" ${open ? "open" : ""}>
       <summary><span class="store ${esc(s)}">${esc(s)}</span>
-        <span class="meta">${items.length} akcií${state.week === "next"
-          ? (v.next_from ? ` · ${fmtDate(v.next_from)}–${fmtDate(v.next_to)}` : "")
-          : (v.valid_from ? ` · ${fmtDate(v.valid_from)}–${fmtDate(v.valid_to)}` : "")}</span></summary>
-      ${items.map(d => dealCard(d, false)).join("")}
+        <span class="meta">${live.length} akcií${range ? " · " + range : ""}</span></summary>
+      ${(state.showEnded.has(s) ? items : live).map(d => dealCard(d, false)).join("")}
+      ${ended ? `<button class="chip showexp" data-ended="${esc(s)}">${state.showEnded.has(s) ? "Skryť skončené" : `Zobraziť skončené (${ended})`}</button>` : ""}
     </details>`;
   }).join("");
   // A store whose flyer only starts later (e.g. Biedronka from Thursday): offer next week instead of an empty list.
   let later = "";
   if (state.week === "now" && state.stores.size) {
-    const waiting = [...state.stores].filter(s => !list.some(d => d.store === s)
+    const waiting = [...state.stores].filter(s => !list.some(d => d.store === s && !expired(d))
       && state.data.deals.some(d => d.store === s && isNext(d)));
     if (waiting.length) {
       const from = state.data.stores?.[waiting[0]]?.next_from;
@@ -606,15 +621,15 @@ function renderDeals() {
         <button class="chip" data-goweek="next" style="margin-top:8px">Zobraziť budúci týždeň</button></div>`;
     }
   }
-  $("#view").innerHTML = rulesNote + later + (sections || (later ? "" : `<div class="empty">Nič sa nenašlo.</div>`));
+  $("#view").innerHTML = offline + rulesNote + later + (sections || (later ? "" : `<div class="empty">Nič sa nenašlo.</div>`));
 }
 
 function renderList() {
   const groups = {};
   L().forEach(i => (groups[i.store || "Vlastné"] ??= []).push(i));
   const open = L().filter(i => !i.done && i.price);
-  const sum = items => items.reduce((s, i) => s + i.price * qtyOf(i), 0);
-  const saved = items => items.reduce((s, i) => s + (i.old_price ? (i.old_price - i.price) * qtyOf(i) : 0), 0);
+  const sum = items => items.reduce((s, i) => s + itemPrice(i) * qtyOf(i), 0);
+  const saved = items => items.reduce((s, i) => s + (i.old_price ? (i.old_price - itemPrice(i)) * qtyOf(i) : 0), 0);
   const order = [...STORE_ORDER, "Vlastné"].filter(g => groups[g]).concat(Object.keys(groups).filter(g => ![...STORE_ORDER, "Vlastné"].includes(g)));
   const seg = sync.code ? `<div class="row seg listseg">
       <button class="chip" data-target="mine" aria-pressed="${state.target !== "shared"}">Môj zoznam${state.mine.filter(i => !i.done).length ? " · " + state.mine.filter(i => !i.done).length : ""}</button>
@@ -631,7 +646,8 @@ function renderList() {
         return `<label class="item ${i.done ? "done" : ""}">
         <input type="checkbox" data-done="${esc(i.key)}" ${i.done ? "checked" : ""}>
         <div class="grow"><div class="name">${esc(i.name)}</div>
-          ${i.price ? `<div class="meta">${qtyOf(i) > 1 ? `${qtyOf(i)} × ` : ""}${eur(i.price)}${i.old_price ? ` <s>${eur(i.old_price)}</s>` : ""}${i.unit ? " · " + esc(i.unit) : ""}${qtyOf(i) > 1 ? ` · spolu <b>${eur(i.price * qtyOf(i))}</b>` : ""}</div>` : ""}
+          ${i.price ? `<div class="meta">${qtyOf(i) > 1 ? `${qtyOf(i)} × ` : ""}${eur(itemPrice(i))}${i.old_price && itemPrice(i) !== i.old_price ? ` <s>${eur(i.old_price)}</s>` : ""}${i.unit ? " · " + esc(i.unit) : ""}${qtyOf(i) > 1 ? ` · spolu <b>${eur(itemPrice(i) * qtyOf(i))}</b>` : ""}</div>` : ""}
+          ${!i.done && i.price && qtyOf(i) < minOf(i) ? `<div class="minwarn">Akciová cena ${eur(i.price)} platí až od ${minOf(i)} ks</div>` : ""}
           ${alt ? `<div class="cheaper">Lacnejšie ${esc(inStore(alt.store))}: ${eur(payPrice(alt))}${alt.unit && norm(alt.unit) !== norm(i.unit) ? ` (${esc(alt.unit)}, ${unitText(alt)})` : ""}</div>` : ""}</div>
         <div class="qty"><button class="qbtn" data-qty="-1" data-key="${esc(i.key)}" aria-label="Menej">−</button><span>${qtyOf(i)}</span><button class="qbtn" data-qty="1" data-key="${esc(i.key)}" aria-label="Viac">+</button></div>
         <button class="x" data-del="${esc(i.key)}" aria-label="Odstrániť">×</button></label>`; }).join("");
@@ -643,7 +659,7 @@ function renderList() {
         ${saved(open) > 0.005 ? `<div><span class="meta">Ušetríš</span><b class="savings">${eur(saved(open))}</b></div>` : ""}
       </div>
       <div class="actions" style="justify-content:flex-end">
-        <button class="btn" id="clearDone">Vymazať kúpené</button>
+        ${L().some(i => i.done) ? `<button class="btn" id="clearDone">Vymazať kúpené</button>` : ""}
         <button class="btn primary" id="shareList">Zdieľať zoznam</button>
       </div>` : ""}`;
 }
@@ -655,8 +671,8 @@ function planBox() {
   let now = 0, best = 0; const moves = {};
   for (const { i, d } of items) {
     const alt = alternatives(d).filter(a => norm(a.unit) === norm(d.unit))[0];  // only swap like for like in the total
-    const q = qtyOf(i); now += i.price * q;
-    if (alt) { best += payPrice(alt) * q; (moves[alt.store] ??= []).push(d.name); } else best += i.price * q;
+    const q = qtyOf(i); now += itemPrice(i) * q;
+    if (alt) { best += payPrice(alt) * q; (moves[alt.store] ??= []).push(d.name); } else best += itemPrice(i) * q;
   }
   const stores = new Set(items.map(x => x.d.store));
   const diff = now - best;
@@ -670,7 +686,7 @@ function listText() {
   const groups = {};
   L().filter(i => !i.done).forEach(i => (groups[i.store || "Vlastné"] ??= []).push(i));
   return "Nákup:\n" + Object.entries(groups).map(([g, items]) =>
-    `\n${g}\n` + items.map(i => `• ${qtyOf(i) > 1 ? qtyOf(i) + "× " : ""}${i.name}${i.unit ? ` (${i.unit})` : ""}${i.price ? ` – ${eur(i.price)}` : ""}`).join("\n")).join("\n");
+    `\n${g}\n` + items.map(i => `• ${qtyOf(i) > 1 ? qtyOf(i) + "× " : ""}${i.name}${i.unit ? ` (${i.unit})` : ""}${i.price ? ` – ${eur(itemPrice(i))}` : ""}`).join("\n")).join("\n");
 }
 
 function renderWatch() {
@@ -686,8 +702,12 @@ function renderWatch() {
     ${soon.length ? `<div class="group">Budúci týždeň (${soon.length})</div>${soon.map(dealCard).join("")}` : ""}`;
 }
 
+const TAB_TITLE = { deals: "Akcie", list: "Nákup", watch: "Sledované" };
 function render() {
-  $("#controls").style.display = state.tab === "deals" ? "" : "none";
+  const onDeals = state.tab === "deals";
+  $("#controls").style.display = $("#validity").style.display = onDeals ? "" : "none";
+  $("#title").textContent = TAB_TITLE[state.tab];
+  $("header").classList.toggle("small", !onDeals);
   ({ deals: renderDeals, list: renderList, watch: renderWatch })[state.tab]();
   const open = state.mine.filter(i => !i.done).length + (sync.code ? state.shared.filter(i => !i.done).length : 0);
   $("#listBadge").innerHTML = open ? `<span class="badge">${open}</span>` : "";
@@ -697,7 +717,8 @@ function render() {
   document.querySelectorAll("nav button[aria-current]").forEach(b => b.setAttribute("aria-current", "page"));
 }
 
-$("#q").addEventListener("input", e => { state.q = e.target.value; render(); });
+let searchTimer;  // redraw once typing pauses, not on every letter
+$("#q").addEventListener("input", e => { clearTimeout(searchTimer); searchTimer = setTimeout(() => { state.q = e.target.value; render(); }, 150); });
 $("#emp").setAttribute("aria-pressed", state.emp);
 $("#emp").addEventListener("click", e => {
   state.emp = !state.emp; save("akcie.emp", state.emp);
@@ -714,6 +735,8 @@ $("#quick").addEventListener("click", e => {
 });
 $("#view").addEventListener("click", e => {
   if (e.target.dataset.goweek) document.querySelector(`#weeks [data-week="${e.target.dataset.goweek}"]`)?.click();
+  const s = e.target.dataset.ended;
+  if (s) { state.showEnded.has(s) ? state.showEnded.delete(s) : state.showEnded.add(s); render(); }
 });
 $("#weeks").addEventListener("click", e => {
   const w = e.target.dataset.week; if (!w) return;
@@ -740,8 +763,8 @@ $("#view").addEventListener("click", e => {
 $("#sheetBack").addEventListener("click", closeSheet);
 $("#sheet").addEventListener("click", e => {
   if (e.target.id === "sheetClose") return closeSheet();
-  if (e.target.closest("[data-add], [data-watchname]")) {
-    const btn = e.target.closest("[data-add], [data-watchname]");
+  if (e.target.closest("[data-add], [data-watch]")) {
+    const btn = e.target.closest("[data-add], [data-watch]");
     handleAction(btn);
     openSheet(state.data.deals[+$("#sheet").dataset.idx]);
   }
@@ -769,24 +792,32 @@ function handleAction(target) {
     if (i >= 0) { markDeleted(L()[i].key); L().splice(i, 1); }
     else {
       const d = state.data.deals.find(d => keyOf(d) === t.dataset.add);
-      L().push({ key: keyOf(d), name: d.name, store: d.store, price: payPrice(d), old_price: d.old_price, unit: d.unit, done: false, t: now() });
+      const min = minQty(d);
+      L().push({ key: keyOf(d), name: d.name, store: d.store, price: payPrice(d), old_price: d.old_price, unit: d.unit,
+                 qty: min, min, done: false, t: now() });
     }
     saveL(); render(); syncSoon();
   } else if (t.dataset.target) {
     state.target = t.dataset.target; save("akcie.target", state.target); render();
-  } else if (t.dataset.watchname) {
-    const d = state.data.deals.find(x => x.name === t.dataset.watchname);
-    if (d && isWatched(d)) state.watch = state.watch.filter(w => {
-      const hit = watchHit(d, w); if (hit) tomb["w:" + w] = now(); return !hit; });
-    else { state.watch.push(t.dataset.watchname); watchMeta[t.dataset.watchname] = now(); }
-    save("akcie.watch", state.watch); save("akcie.watchMeta", watchMeta); save("akcie.tomb", tomb); render(); syncSoon();
+  } else if (t.dataset.watch) {
+    const d = state.data.deals[+t.dataset.watch]; if (!d) return;
+    if (isWatched(d)) {
+      // A general keyword ("maslo") covers many products: ask before dropping it for all of them.
+      const hits = state.watch.filter(w => watchHit(d, w));
+      const general = hits.filter(w => words(w) !== words(d.name));
+      if (general.length && !confirm(`Prestať sledovať „${general.join("“, „")}“? Prestane sa to zvýrazňovať pri všetkých produktoch, nielen pri tomto.`)) return;
+      state.watch = state.watch.filter(w => !hits.includes(w));
+    } else {
+      const kw = prompt("Sledovať – kratšie slovo nájde tento produkt aj v ďalších letákoch:", suggestKeyword(d));
+      if (!kw || !kw.trim()) return;
+      if (!state.watch.some(w => words(w) === words(kw))) state.watch.push(kw.trim());
+    }
+    save("akcie.watch", state.watch); render();
   } else if (t.dataset.del) {
-    
     markDeleted(t.dataset.del);
     setL(L().filter(i => i.key !== t.dataset.del)); saveL(); render(); syncSoon();
   } else if (t.dataset.unwatch) {
-    tomb["w:" + t.dataset.unwatch] = now();
-    state.watch = state.watch.filter(w => w !== t.dataset.unwatch); save("akcie.watch", state.watch); save("akcie.tomb", tomb); render(); syncSoon();
+    state.watch = state.watch.filter(w => w !== t.dataset.unwatch); save("akcie.watch", state.watch); render();
   } else if (t.id === "shareList") {
     const text = listText();
     if (navigator.share) navigator.share({ text }).catch(() => {});
@@ -844,11 +875,15 @@ $("#view").addEventListener("submit", e => {
     L().push({ key: "own|" + v + "|" + Date.now(), name: v, store: "Vlastné", price: null, done: false, t: now() });
     saveL(); syncSoon();
   } else if (e.target.id === "watchForm") {
-    const v = $("#watchText").value.trim(); if (!v || state.watch.includes(v)) return;
-    state.watch.push(v); watchMeta[v] = now(); save("akcie.watch", state.watch); save("akcie.watchMeta", watchMeta); syncSoon();
+    const v = $("#watchText").value.trim(); if (!v || state.watch.some(w => words(w) === words(v))) return;
+    state.watch.push(v); save("akcie.watch", state.watch);
   }
   render();
 });
+// Offline: sw.js keeps the app and the last deals in the phone, so it opens in a store without signal.
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(e => console.warn("sw", e));
+window.addEventListener("online", () => { if (state.tab === "deals") render(); syncNow(); });
+window.addEventListener("offline", () => { if (state.tab === "deals") render(); });
 init();
 </script>
 </body>

@@ -1,10 +1,10 @@
--- Akcie Trnava: shared shopping list + watch list ("household"), no logins.
+-- Akcie Trnava: shared shopping list ("household"), no logins. The watch list stays on each phone.
 -- Whoever knows a household's code can read and write it, so the code acts as a password.
 -- Paste this whole file into Supabase → SQL Editor → Run. Safe to run again.
 
 create table if not exists public.households (
   code        text primary key check (char_length(code) >= 12),
-  data        jsonb not null default '{}'::jsonb,   -- { list: [...], watch: [...] }
+  data        jsonb not null default '{}'::jsonb,   -- { list: [...], tomb: {...} }
   updated_at  timestamptz not null default now()
 );
 
