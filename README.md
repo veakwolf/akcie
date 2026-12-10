@@ -11,10 +11,17 @@
 - Zamestnanecká karta Tesco (−15 %).
 - **Môj zoznam** – nákupný zoznam uložený v telefóne.
 - **Spoločný zoznam** – zdieľaný cez Supabase, pripája sa kódom alebo
-  pozvánkou. Schéma databázy je v [`db/schema.sql`](db/schema.sql).
-- **Sledované** produkty – osobné, uložené v telefóne.
+  pozvánkou. Schéma databázy je v [`db/schema.sql`](db/schema.sql). Zdieľa sa
+  len nákupný zoznam.
+- **Sledované** produkty – osobné, uložené v telefóne (nesynchronizujú sa).
+- Akcie „pri kúpe od 2 ks“ sa do nákupu pridajú rovno s 2 ks; pri menšom počte
+  appka upozorní a počíta bežnú cenu.
+- Skončené akcie sú skryté (tlačidlo „Zobraziť skončené“ pod obchodom).
+- **Funguje aj offline** – `docs/sw.js` si v telefóne drží appku a posledné
+  akcie. Online sa všetko berie najprv zo siete (max. 4 s), takže zmeny sa
+  prejavia hneď.
 
-Celá appka je jeden súbor `docs/index.html` (GitHub Pages z priečinka `docs/`).
+Appka je `docs/index.html` + `docs/sw.js` (GitHub Pages z priečinka `docs/`).
 
 ## Odkiaľ sú dáta
 
@@ -25,18 +32,23 @@ Celá appka je jeden súbor `docs/index.html` (GitHub Pages z priečinka `docs/`
      letáky Tesco a Billa (`tesco_next`, `billa_next`),
    - Biedronka: leták je len v obrázkoch, ukladajú sa obrázky strán (aj „fresh“ leták) a AI číta akcie z nich,
    - Kaufland berie priamo z predajne.kaufland.sk (`scripts/kaufland_web.py`,
-     bez AI) – aktuálny aj budúci týždeň,
+     bez AI) – aktuálny aj budúci týždeň; nespotrebný tovar (Silvercrest,
+     Livarno, dózy, formy…) sa vyhadzuje,
    - leták, ktorý sa nezmenil, sa len prevezme z predošlého dňa, takže nové
      AI spracovanie netreba,
+   - keď obchod neodpovie (Tesco občas vráti GitHubu 403), skúsi to ešte 2× a
+     potom ponechá včerajšiu kópiu, ak ešte platí,
    - obrázky strán (Lidl) idú do vetvy `stranky`, ktorá sa zakaždým prepíše.
 2. **AI spracovanie** („spracuj akcie“) robí Codex lokalne – naplánované
    úlohy v pondelok a stredu o 18:00 (`scripts/codex-weekly.ps1`). Z textu
    letákov vytiahne akcie do `ai.jsonl` podľa [`AGENTS.md`](AGENTS.md) a
    [`SPRACOVANIE.md`](SPRACOVANIE.md). Berie sa len spotrebný tovar
    (potraviny, nápoje, drogéria, čistiace prostriedky).
-3. `scripts/merge.py` skontroluje riadky, dopočíta cenu za kg/l, aktualizuje
+3. `scripts/merge.py` skontroluje riadky, dopočíta cenu za kg/l, vyhodí
+   Kaufland akcie, ktoré sú rovnaké v aktuálnom aj budúcom týždni, aktualizuje
    históriu cien (`docs/history.json`) a zapíše `docs/deals.json`. Keď je
-   všetko spracované, má `"complete": true`.
+   všetko spracované, má `"complete": true`. História páruje produkty podľa
+   slov v názve (v ľubovoľnom poradí) a veľkosti balenia.
 
 Kým AI spracovanie neprebehne, appka ukazuje len základný zoznam z pravidiel
 (`scripts/rules.py`) a Kaufland.

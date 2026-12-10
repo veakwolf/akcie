@@ -8,8 +8,6 @@ deal price and, separately, the Kaufland Card XTRA price.
 import datetime as dt
 import re
 
-from bs4 import BeautifulSoup
-
 URL = "https://predajne.kaufland.sk/aktualna-ponuka/prehlad.html?kloffer-week={week}"
 
 # Section heading -> our category. Sections not listed (electronics, household, clothing) are skipped,
@@ -29,7 +27,36 @@ SECTION_CATEGORY = {
 }
 SKIP_SECTIONS = ("elektro", "dom, domácnosť", "oblečenie")
 MIXED_SECTIONS = ("top produkty", "kaufland card", "polovičné ceny", "ponuka od do")
-NON_CONSUMABLE = re.compile(r"(kvet|chryzant|orchid|ruž[ae]|kytic|črepn|sviečk(?!ov)|kahan)", re.I)
+# Flowers, candles and Kaufland's own non-food brands (kitchenware, textiles, tools) plus kitchen gadgets
+# that turn up in the food sections (Christmas baking: tins, cutters, scales, trays).
+NON_CONSUMABLE = re.compile(
+    r"(kvet|chryzant|orchid|ruž[ae]|kytic|črepn|sviečk(?!ov)|kahan|"
+    r"\b(silvercrest|livarno|parkside|ernesto|crivit|esmara|lupilu|melinera)\b|"
+    r"\bdóz[ay]?\b|podnos|forma na|formičk|\bmisk[ay] na\b|\bsitk[oa]\b|\bváh[ay]\b|vykrajovač|odmerk|"
+    r"podložk|servírovac|\bnádob)", re.I)
+
+
+def tidy(name):
+    """Collapse line breaks and repeated spaces from the tile text ("Pomarančová kôra\nstrúhaná")."""
+    return " ".join(str(name or "").split())
+
+
+def clean(row, categorize=None):
+    """Final check of one Kaufland deal (also re-applied by merge.py to already saved rows).
+
+    Returns the row with a tidy name and a corrected category, or None for a non-consumable."""
+    row = dict(row, name=tidy(row.get("name")))
+    text = f"{row['name']} {row.get('unit') or ''}"
+    if NON_CONSUMABLE.search(row["name"]):
+        return None
+    if categorize:
+        import rules
+        cat = row.get("category")
+        if cat == "Ostatné":
+            row["category"] = categorize(text)
+        elif cat == "Ovocie a zelenina" and rules.priority_category(text):
+            row["category"] = rules.priority_category(text)  # "citrónová poleva" is not fruit
+    return row
 
 
 def _num(s):
@@ -83,6 +110,7 @@ def _image(tile):
 
 def parse(html, today, categorize, durable):
     """Return (deals, valid_from, valid_to). `categorize`/`durable` come from rules.py."""
+    from bs4 import BeautifulSoup  # only the morning download needs it; merge.py imports this file too
     soup = BeautifulSoup(html, "html.parser")
     by_name_category, raw = {}, []
     for sec in soup.select(".k-product-section"):
@@ -101,7 +129,7 @@ def parse(html, today, categorize, durable):
                 promo = re.sub(r"^\s*Cena s Kaufland( Card)? XTRA\s*", "", txt(".k-product-tile__promo"), flags=re.I)
                 img = tile.select_one("img[alt]")
                 name = promo or (img["alt"].strip() if img else "") or sub
-            name = name.strip()
+            name = tidy(name)
             if not name:
                 continue
             normal = _tag(tile.select_one(".k-product-tile__pricetags-normal .k-price-tag"))
@@ -137,9 +165,11 @@ def parse(html, today, categorize, durable):
         if key in seen:
             continue
         seen.add(key)
-        deals.append(dict(name=r["name"], brand=None, unit=r["unit"], price=price, old_price=old, discount=disc,
-                          club_price=club, category=cat, note=note, valid_from=r["vf"], valid_to=r["vt"], page=None,
-                          image=r["image"]))
+        row = clean(dict(name=r["name"], brand=None, unit=tidy(r["unit"]), price=price, old_price=old, discount=disc,
+                         club_price=club, category=cat, note=note, valid_from=r["vf"], valid_to=r["vt"], page=None,
+                         image=r["image"]), categorize)
+        if row:
+            deals.append(row)
 
     starts = sorted(d["valid_from"] for d in deals if d["valid_from"])
     ends = sorted(d["valid_to"] for d in deals if d["valid_to"])

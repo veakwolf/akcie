@@ -63,12 +63,21 @@ DURABLE = re.compile(r"(stolík|stôl|stoličk|kreslo|pohovk|polic|skrin|LED|svi
                      r"náradi|vŕtačk|skrutkov|záhradn|mikin|tričk|nohavic|bund|ponožk|obuv|topánk|hračk|"
                      r"hrnc|panvic|tanier|pohár(?! ?\d)|príbor|nôž|posteľn|vankúš|paplón|uterák|deka|"
                      r"slúchadl|nabíjačk|kábel|reproduktor|bicykel|kolobežk|motokár)", re.I)
+# Checked before CATEGORY_RULES: baking ingredients and Christmas sweets whose names would
+# otherwise hit a fruit or dairy word ("citrónová poleva", "pomarančová kôra", "smotanový puding").
+PRIORITY_RULES = [
+    ("Trvanlivé potraviny", r"poleva|majonéz|škoric|badián|želatin|kypriac|puding|vanilk|marcipán|hrozienk|"
+                            r"sušen[éá] slivk|kompót|erythritol|\baróm|droždi|škrob|strúhank|kôra|\bkakao\b|"
+                            r"papier na pečenie|datlová pasta"),
+    ("Sladké a slané", r"perník|laskonk|rožtek|rožteky|kokosk|oriešky plnen|linecké|milnetti|čierny princ|"
+                       r"prima rolky|medovník|lieskovc"),
+]
 CATEGORY_RULES = [
     ("Drogéria a čistenie", r"prac[íi]|aviváž|toaletn|papierov|čistiac|umývačk|šampón|sprchov|zubn|mydl|plienk|"
-                            r"vrecia|dezodor|kapsul|gél na pranie|\bjar\b|savo|\bwc\b|medzizub|vreckovk|vlhčen|holiac"),
+                            r"vrecia|dezodor|kapsul|gél na pranie|\bjar\b|savo|\bwc\b|medzizub|vreckovk|vlhčen|holiac|utierk"),
     ("Nápoje", r"nealko|minerál|\bvoda\b|džús|šťav|nektár|limonád|kofola|coca|pepsi|sirup|káva\b|kávovin|\bčaj|nápoj|radler"),
     ("Alkohol", r"\bpivo|ležiak|\bvín[oa]?\b|vodka|\brum\b|whisk|brandy|koňak|destilát|liehovin|borovičk|slivovic|"
-                r"likér|šumiv|prosecco|\bgin\b|tequil|\balk\.|\bvol\."),
+                r"likér|šumiv|prosecco|\bgin\b|tequil|medovin|\balk\.|\bvol\."),
     ("Mäso a ryby", r"mäs|bravč|hovädz|kurac|kurč|morč|kačac|kačic|husac|teľac|šunk|saláma|klobás|párk|slanin|huspenin|"
                     r"\bryb|losos|tuniak|filet|tilapi|pstruh|krevet|tresk|tresč|krkovič|karé|stehn|pliec|rezne|pečienk|mortadel"),
     ("Mliečne a vajcia", r"mlieko|jogurt|\bsyr|tavený|maslo|smotan|tvaroh|bryndz|vajc|kefír|mozzarell|eidam|niva|"
@@ -84,8 +93,16 @@ CATEGORY_RULES = [
 ]
 
 
+def priority_category(text):
+    """Category from PRIORITY_RULES only, or None."""
+    for cat, pattern in PRIORITY_RULES:
+        if re.search(pattern, text, re.I):
+            return cat
+    return None
+
+
 def categorize(text):
-    for cat, pattern in CATEGORY_RULES:
+    for cat, pattern in PRIORITY_RULES + CATEGORY_RULES:
         if re.search(pattern, text, re.I):
             return cat
     return "Ostatné"
