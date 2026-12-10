@@ -4,11 +4,18 @@
 
 ## Čo appka vie
 
-- Akcie podľa obchodu, vyhľadávanie, rýchle filtre, cena za kg/l,
-  „najlacnejšie“, „končí zajtra“.
+- Akcie podľa obchodu, vyhľadávanie (rozumie aj iným tvarom slov: „kurča“
+  nájde „kuracie“), cena za kg/l, „najlacnejšie“, „končí zajtra“.
+- **Filtre** (rýchle filtre, kategória, zoradenie) sú pod tlačidlom vedľa
+  vyhľadávania; číslo ukazuje, koľko je zapnutých.
+- Ceny len s kartou („len s Clubcard“…) majú štítok priamo pri cene.
+- Detail akcie má **graf ceny** z predošlých letákov.
+- **Nastavenia** (ozubené koliesko): zamestnanecká karta Tesco, obchody, kam
+  chodíš (ostatné sa skryjú), tmavý / svetlý vzhľad.
+- **Režim v obchode** v Nákupe: väčšie riadky, poradie podľa uličiek,
+  odškrtnuté idú do „V košíku“ a displej nezhasne.
 - História cien a detail akcie (spodný panel).
 - Prepínač **tento / budúci týždeň** (keď sú budúce letáky už zverejnené).
-- Zamestnanecká karta Tesco (−15 %).
 - **Môj zoznam** – nákupný zoznam uložený v telefóne.
 - **Spoločný zoznam** – zdieľaný cez Supabase, pripája sa kódom alebo
   pozvánkou. Schéma databázy je v [`db/schema.sql`](db/schema.sql). Zdieľa sa

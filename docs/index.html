@@ -5,7 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Akcie Trnava</title>
 <meta name="theme-color" content="#121417">
-<meta name="color-scheme" content="dark">
+<meta name="color-scheme" content="dark light">
+<script>/* theme before first paint: "light" / "dark" / none = follow the phone */
+try { const t = JSON.parse(localStorage.getItem("akcie.theme")); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch {}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&display=swap" rel="stylesheet">
@@ -22,11 +24,32 @@
   --sale: #4fd1a5; --sale-soft: #163a30; --good: #5ee0ae; --warn: #ffb36b;
   --tesco: #ff6b6b; --billa: #f2c14e; --lidl: #6aa8ff; --kaufland: #ff8a4c; --biedronka: #ff5d8f; --watch: #f2c14e; --watch-soft: #2e2715;
   --on-color: #14100a;   /* dark text on the bright store colours (white was hard to read) */
+  --chip-ink: #c9ced5; --catx: #9aa3ff; --club-ink: #b6bcff; --club-bg: #22263a;
+  --good-soft: #1d3b2c; --soon-ink: #ff8f8f; --soon-bg: #3a1f1f; --warn-soft: #3a2a16;
   --glass: color-mix(in srgb, var(--bg) 94%, transparent);
   --display: "Manrope", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
   --body: var(--display);
   --tabs-h: 62px;
   --ease: cubic-bezier(.2,.8,.2,1);
+}
+/* Light theme: chosen in Nastavenia, or "Podľa telefónu" when the phone is in light mode */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f4f5f7; --card: #ffffff; --raised: #e9ecef; --ink: #15181c; --muted: #646b75; --line: #dde1e6;
+  --accent: #2fbf8f; --accent-soft: #dcf4ea; --on-accent: #062a1e; --sale: #0e8a63; --sale-soft: #dcf4ea; --good: #0e8a63; --warn: #b85f0c;
+  --tesco: #e03c3c; --billa: #a87a00; --lidl: #2a67cf; --kaufland: #d9561a; --biedronka: #cf3567; --watch: #c99512; --watch-soft: #fbf0d3;
+  --on-color: #ffffff; --chip-ink: #3a4048; --catx: #4f57cc; --club-ink: #3f49b8; --club-bg: #e6e8ff;
+  --good-soft: #dcf4ea; --soon-ink: #c03232; --soon-bg: #ffe2e2; --warn-soft: #fdebd8;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) {
+    color-scheme: light;
+    --bg: #f4f5f7; --card: #ffffff; --raised: #e9ecef; --ink: #15181c; --muted: #646b75; --line: #dde1e6;
+    --accent: #2fbf8f; --accent-soft: #dcf4ea; --on-accent: #062a1e; --sale: #0e8a63; --sale-soft: #dcf4ea; --good: #0e8a63; --warn: #b85f0c;
+    --tesco: #e03c3c; --billa: #a87a00; --lidl: #2a67cf; --kaufland: #d9561a; --biedronka: #cf3567; --watch: #c99512; --watch-soft: #fbf0d3;
+    --on-color: #ffffff; --chip-ink: #3a4048; --catx: #4f57cc; --club-ink: #3f49b8; --club-bg: #e6e8ff;
+    --good-soft: #dcf4ea; --soon-ink: #c03232; --soon-bg: #ffe2e2; --warn-soft: #fdebd8;
+  }
 }
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -60,7 +83,7 @@ h1 { margin: 0; font: 800 32px/1.05 var(--display); letter-spacing: -0.03em; }
 .seg { margin: 10px 0 0; }
 .listseg { margin: 4px 0 10px; }
 .chip { flex: none; padding: 8px 14px; border-radius: 999px; border: 0; background: var(--card);
-  font-size: 14px; font-weight: 600; white-space: nowrap; color: #c9ced5; }
+  font-size: 14px; font-weight: 600; white-space: nowrap; color: var(--chip-ink); }
 .chip[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
 select.chip { appearance: none; -webkit-appearance: none; padding-right: 30px;
   background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
@@ -81,7 +104,6 @@ select.chip { appearance: none; -webkit-appearance: none; padding-right: 30px;
 .shopchip.Lidl[aria-pressed="true"] { background: var(--lidl); }
 .shopchip.Kaufland[aria-pressed="true"] { background: var(--kaufland); }
 .shopchip.Biedronka[aria-pressed="true"] { background: var(--biedronka); }
-#emp[aria-pressed="true"] { background: var(--tesco); color: var(--on-color); }
 
 /* Layout */
 main { padding: 4px 16px calc(env(safe-area-inset-bottom) + var(--tabs-h) + 24px); max-width: 720px; margin: 0 auto; }
@@ -116,20 +138,20 @@ main { padding: 4px 16px calc(env(safe-area-inset-bottom) + var(--tabs-h) + 24px
 .deal > .btncol { grid-column: 3; grid-row: 1 / span 3; display: flex; flex-direction: column; gap: 4px; }
 .name { font-weight: 700; font-size: 16px; line-height: 1.3; overflow-wrap: anywhere; }
 .note { font-size: 13px; color: var(--warn); }
-.catx { color: #9aa3ff; font-weight: 600; }
+.catx { color: var(--catx); font-weight: 600; }
 .price { font: 800 26px/1 var(--display); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
 .price.emp { color: var(--tesco); }
 .old { color: var(--muted); text-decoration: line-through; font-size: 13px; font-variant-numeric: tabular-nums; }
 .oldrow { display: flex; gap: 6px; align-items: center; }
 .pct { display: inline-block; color: var(--sale); font-weight: 800; font-size: 14px; }
-.club { display: inline-block; font-size: 12px; font-weight: 600; color: #b6bcff; background: #22263a; border-radius: 8px; padding: 2px 8px; }
+.club { display: inline-block; font-size: 12px; font-weight: 600; color: var(--club-ink); background: var(--club-bg); border-radius: 8px; padding: 2px 8px; }
 .club.empTag { color: var(--tesco); background: transparent; box-shadow: inset 0 0 0 1px var(--tesco); }
 .tags { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 3px; }
 .unitp { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .tag { font-size: 11px; font-weight: 800; border-radius: 6px; padding: 2px 7px; letter-spacing: .02em; }
-.tag.best { background: #1d3b2c; color: var(--good); }
+.tag.best { background: var(--good-soft); color: var(--good); }
 .tag.hist { background: var(--raised); color: var(--muted); }
-.tag.soon { background: #3a1f1f; color: #ff8f8f; }
+.tag.soon { background: var(--soon-bg); color: var(--soon-ink); }
 .cat { font-size: 11px; font-weight: 700; letter-spacing: .03em; color: var(--muted); background: var(--raised); border-radius: 6px; padding: 2px 7px; text-transform: none; }
 .addbtn { width: 32px; height: 32px; border-radius: 50%; border: 0; background: var(--raised); color: var(--ink);
   font-size: 20px; font-weight: 600; line-height: 1; display: grid; place-items: center; }
@@ -184,7 +206,7 @@ nav .badge { display: inline-block; min-width: 18px; padding: 0 5px; border-radi
 .syncbox .code { font-family: ui-monospace, Menlo, monospace; letter-spacing: .03em; user-select: all; }
 
 /* Detail sheet */
-.sheet-back { position: fixed; inset: 0; background: rgba(0,0,0,.55); z-index: 20; opacity: 0; transition: opacity .2s ease; }
+.sheet-back { position: fixed; inset: 0; background: rgba(0,0,0,.5); z-index: 20; opacity: 0; transition: opacity .2s ease; }
 .sheet-back.open { opacity: 1; }
 .sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 21; max-height: 86vh; overflow-y: auto;
   background: var(--card); border-radius: 24px 24px 0 0; border-top: 1px solid var(--line);
@@ -205,39 +227,80 @@ nav .badge { display: inline-block; min-width: 18px; padding: 0 5px; border-radi
 .sactions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
 .sactions .btn { flex: 1 1 auto; text-align: center; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; }
 .sactions small { opacity: .75; font-weight: 500; }
+
+/* Header bar: title + settings, search + filter button */
+.titlebar { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.iconbtn { width: 38px; height: 38px; border-radius: 50%; border: 0; background: var(--card); color: var(--ink); display: grid; place-items: center; flex: none; }
+.searchrow { display: flex; gap: 8px; align-items: center; margin-top: 12px; }
+.searchrow .search { margin-top: 0; flex: 1; min-width: 0; }
+.filterbtn { display: inline-flex; align-items: center; gap: 6px; padding: 12px 14px; border-radius: 14px; }
+.filterbtn .fcount { min-width: 20px; height: 20px; border-radius: 10px; background: var(--accent); color: var(--on-accent); font-size: 12px; font-weight: 800; display: grid; place-items: center; padding: 0 5px; }
+.filterbtn .fcount[hidden] { display: none; }
+.filterbtn.active { box-shadow: inset 0 0 0 1.5px var(--accent); }
+
+/* Card-only price ("len s Clubcard") as a tag under the price */
+.cardtag { display: inline-block; font-size: 11px; font-weight: 800; color: var(--warn); background: var(--warn-soft); border-radius: 6px; padding: 2px 7px; white-space: nowrap; }
+
+/* Filter and settings sheets */
+.sheet h2 { font: 800 22px/1.2 var(--display); margin: 4px 40px 6px 0; }
+.sheet h3 { font-size: 13px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; margin: 18px 0 8px; }
+.wrap { display: flex; flex-wrap: wrap; gap: 8px; }
+.wrap .chip { background: var(--raised); }
+.wrap .chip[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.sheetfoot { display: flex; gap: 8px; margin-top: 22px; position: sticky; bottom: 0; padding-top: 10px; background: var(--card); }
+.sheetfoot .btn { flex: 1; min-height: 46px; font-size: 15px; }
+.setrow { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
+.setrow small { display: block; color: var(--muted); font-size: 13px; }
+.switch { appearance: none; -webkit-appearance: none; width: 50px; height: 30px; border-radius: 15px; background: var(--raised); position: relative; flex: none; transition: background .15s; margin: 0; }
+.switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.3); transition: transform .15s; }
+.switch:checked { background: var(--accent); }
+.switch:checked::after { transform: translateX(20px); }
+
+/* Price chart in the detail sheet */
+.chart { margin: 6px 0 4px; color: var(--muted); }
+.chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.chart .line { fill: none; stroke: var(--muted); stroke-width: 2; }
+.chart .dot { fill: var(--card); stroke: var(--muted); stroke-width: 2; }
+.chart .now { fill: var(--accent); stroke: var(--accent); }
+.chart .minline { stroke: var(--good); stroke-width: 1; stroke-dasharray: 3 4; }
+.chart text { fill: var(--muted); font-size: 11px; font-weight: 600; font-family: var(--body); }
+.chart text.nowlbl { fill: var(--ink); font-weight: 800; }
+.chart text.minlbl { fill: var(--good); }
+
+/* Store mode (Nákup): big rows, aisle order, screen stays on */
+.shopbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 4px 0 12px; }
+.shopbar .meta b { color: var(--ink); }
+.catsub { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; margin: 12px 4px 6px; }
+.shopmode .item { padding: 16px 14px; min-height: 68px; }
+.shopmode .item input { width: 30px; height: 30px; }
+.shopmode .item .name { font-size: 18px; }
+.shopmode .item .meta { font-size: 14px; }
+.shopmode .group { font-size: 18px; margin-top: 22px; }
+.incart { opacity: .6; }
 </style>
 </head>
 <body>
 <header>
-  <h1 id="title">Akcie</h1>
+  <div class="titlebar">
+    <h1 id="title">Akcie</h1>
+    <button class="iconbtn" id="settingsBtn" aria-label="Nastavenia"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+  </div>
   <div class="sub" id="validity">Načítavam…</div>
   <div id="controls">
     <div class="row seg" id="weeks"></div>
-    <input class="search" id="q" type="search" placeholder="Hľadať, napr. maslo, kuracie, pivo" autocomplete="off">
+    <div class="searchrow">
+      <input class="search" id="q" type="search" placeholder="Hľadať, napr. maslo, pivo" autocomplete="off">
+      <button class="chip filterbtn" id="filtersBtn" aria-haspopup="dialog">Filtre<span class="fcount" id="fcount" hidden></span></button>
+    </div>
     <div class="row" id="stores"></div>
-    <div class="row" id="quick">
-      <button class="chip" data-quick="watched" aria-pressed="false">👁 Sledované</button>
-      <button class="chip" data-quick="big" aria-pressed="false">−30 % a viac</button>
-      <button class="chip" data-quick="food" aria-pressed="false">Potraviny</button>
-      <button class="chip" data-quick="drug" aria-pressed="false">Drogéria</button>
-      <button class="chip" data-quick="low" aria-pressed="false">Najnižšia cena</button>
-    </div>
-    <div class="row">
-      <select class="chip" id="cat" aria-label="Kategória"><option value="">Všetky kategórie</option></select>
-      <select class="chip" id="sort" aria-label="Zoradenie">
-        <option value="disc">Najväčšia zľava</option>
-        <option value="price">Najnižšia cena</option>
-        <option value="unit">Najlacnejšie za kg / l</option>
-        <option value="name">Podľa názvu</option>
-      </select>
-      <button class="chip" id="emp" aria-pressed="false">Zamestnanecká karta Tesco −15 %</button>
-    </div>
   </div>
 </header>
 <div class="minibar" id="minibar" aria-hidden="true"><b>Akcie</b><span>hľadať ↑</span></div>
 <main id="view"></main>
 <div id="sheetBack" class="sheet-back" hidden></div>
 <section id="sheet" class="sheet" role="dialog" aria-modal="true" aria-label="Detail akcie" hidden></section>
+<section id="fsheet" class="sheet" role="dialog" aria-modal="true" aria-label="Filtre" hidden></section>
+<section id="ssheet" class="sheet" role="dialog" aria-modal="true" aria-label="Nastavenia" hidden></section>
 <nav>
   <button data-tab="deals" aria-current="page">Akcie</button>
   <button data-tab="list">Nákup<span id="listBadge"></span></button>
@@ -262,6 +325,9 @@ const state = {
   week: "now", quick: new Set(load("akcie.quick", [])), q: "", stores: new Set(load("akcie.stores", [])), cat: load("akcie.cat", ""), sort: load("akcie.sort", "disc"),
   shared: load("akcie.list", []), mine: load("akcie.mylist", []), target: load("akcie.target", "mine"), watch: load("akcie.watch", []), emp: load("akcie.emp", false),
   showEnded: new Set(),  // stores whose ended deals are shown (hidden by default)
+  hidden: new Set(load("akcie.hidden", [])),  // stores switched off in Nastavenia
+  shopMode: load("akcie.shopMode", false),    // "Režim v obchode" on the Nákup tab
+  theme: load("akcie.theme", "auto"),
 };
 const EMP_DISCOUNT = 0.15;
 // Employee card: 15 % on top of the best card price (Clubcard/coupon price if the deal has one).
@@ -282,6 +348,36 @@ const minQty = d => { const m = /pri kúpe (?:od )?(\d+)\s?ks/i.exec(d?.note || 
 // Dates shown for a store: once its next flyer has started (Kaufland on Thursday), show that one.
 const storeRange = s => { const v = state.data.stores?.[s] || {};
   return v.next_from && v.next_from <= today ? [v.next_from, v.next_to] : [v.valid_from, v.valid_to]; };
+const shown = d => !state.hidden.has(d.store);
+// "len s Clubcard", "s BILLA Bonus"… in the note: shown as a tag under the price, the rest of the note stays below.
+const CARD_RE = /(?:len )?s (?:Clubcard|Kaufland Card(?: XTRA)?|BILLA Bonus|Bonus kartou|Lidl Plus|Moja Biedronka)/i;
+function cardOnly(d) {
+  const m = CARD_RE.exec(d.note || ""); if (!m) return { tag: null, rest: d.note || null };
+  const rest = (d.note.slice(0, m.index) + d.note.slice(m.index + m[0].length)).replace(/^[\s,;]+|[\s,;]+$/g, "").replace(/\s*[,;]\s*[,;]\s*/g, ", ");
+  return { tag: m[0], rest: rest || null };
+}
+// Search: every word must match. Common words also match their other forms ("kurča" finds "kuracie",
+// "prsia" finds "pŕs"), and longer words without their last vowel ("bravčové" finds "bravčová").
+const SYNONYMS = [["kura", "kurc"], ["prs"], ["brav"], ["hovad"], ["morc", "mork"], ["vajc", "vajic", "vajec"],
+  ["mliek", "mliec"], ["jabl"], ["piv"], ["vino", "vina", "vinn"], ["kava", "kavy", "kavov", "kave"], ["prac", "pran"],
+  ["toalet"], ["sunk", "sunc"], ["salam"], ["park", "parok"], ["masl"], ["mlet"], ["krid"], ["chlieb", "chleb"],
+  ["rozk", "rozok"], ["paradajk", "rajcin"], ["ryza", "ryzu", "ryze"], ["muka", "muky", "muku"], ["cukor", "cukru"],
+  ["zemiak", "zemiac"], ["cibul"], ["cesnak"], ["syr"], ["jogurt"], ["smotan"], ["tvaroh"], ["losos"], ["tuniak"]];
+function searchTerms(q) {
+  return words(q).split(" ").filter(Boolean).map(w => {
+    const alts = new Set([w]);
+    for (const g of SYNONYMS) if (g.some(r => w.startsWith(r) || (w.length >= 3 && r.startsWith(w)))) g.forEach(r => alts.add(r));
+    if (w.length >= 5) alts.add(w.replace(/[aeiouy]{1,2}$/, ""));
+    return [...alts];
+  });
+}
+// Searched in the name and brand (the category would make "vajcia" match every cheese in "Mliečne a vajcia";
+// categories are in Filtre), plus the pack size for the typed word itself ("500 g").
+const searchText = d => d._t ??= " " + words(`${d.name} ${d.brand || ""}`) + " ";
+const unitText_ = d => d._u ??= " " + words(d.unit || "") + " ";
+// Aisle order used in "Režim v obchode".
+const CAT_ORDER = ["Ovocie a zelenina", "Pečivo", "Mäso a ryby", "Mliečne a vajcia", "Trvanlivé potraviny", "Sladké a slané",
+  "Nápoje", "Alkohol", "Mrazené", "Drogéria a čistenie", "Ostatné"];
 // Dates of the flyer a deal came from (current or next-week folder), to spot deals with their own dates.
 const flyerRange = d => { const v = state.data.stores?.[d.store] || {};
   return d.upcoming ? [v.next_from, v.next_to] : [v.valid_from, v.valid_to]; };
@@ -402,8 +498,26 @@ const sized = (u, small) => !u ? null : u.includes("digitalcontent.api.tesco.com
 const imgFor = (d, small) => sized(d.image || (images[imgKey(d.name)] || {}).url, small);
 // Photos are only shown in the detail sheet, so loading them never redraws the list.
 fetch("images.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : {}).then(j => {
-  images = j; if (!$("#sheet").hidden) openSheet(state.data.deals[+$("#sheet").dataset.idx]);
+  images = j; if (openEl === $("#sheet")) openSheet(state.data.deals[+$("#sheet").dataset.idx]);
 }).catch(() => {});
+
+// Store chips, week switch and the dates line (rebuilt when stores are hidden in Nastavenia).
+function buildHeader() {
+  const stores = Object.keys(state.data.stores || {}).filter(s => !state.hidden.has(s)).sort();
+  for (const s of [...state.stores]) if (!stores.includes(s)) state.stores.delete(s);
+  $("#stores").innerHTML = stores.map(s =>
+    `<button class="chip shopchip ${esc(s)}" data-store="${esc(s)}" aria-pressed="${state.stores.has(s)}">${esc(s)}</button>`).join("");
+  const cats = new Set(state.data.deals.map(d => d.category));
+  if (!cats.has(state.cat)) state.cat = "";
+  const nextFrom = stores.map(s => state.data.stores[s].next_from).filter(Boolean).sort()[0];
+  const hasNext = state.data.deals.some(d => isNext(d) && shown(d));
+  if (!hasNext) state.week = "now";
+  $("#weeks").innerHTML = hasNext ? `<button class="chip" data-week="now" aria-pressed="${state.week === "now"}">Tento týždeň</button>
+    <button class="chip" data-week="next" aria-pressed="${state.week === "next"}">Budúci týždeň${nextFrom ? " · od " + fmtDate(nextFrom) : ""}</button>` : "";
+  $("#weeks").style.display = hasNext ? "" : "none";
+  $("#validity").innerHTML = stores.map(s => `<b class="sname ${esc(s)}">${esc(s)}</b> ${fmtRange(...storeRange(s))}`)
+    .join(' <span style="opacity:.4">|</span> ') || "Zatiaľ žiadne akcie";
+}
 
 async function init() {
   try {
@@ -413,29 +527,14 @@ async function init() {
   } catch (e) {
     $("#validity").textContent = "Nepodarilo sa načítať akcie. Skontroluj pripojenie.";
   }
-  const stores = Object.keys(state.data.stores || {}).sort();
-  $("#stores").innerHTML = stores.map(s =>
-    `<button class="chip shopchip ${esc(s)}" data-store="${esc(s)}" aria-pressed="${state.stores.has(s)}">${esc(s)}</button>`).join("");
-  const cats = [...new Set(state.data.deals.map(d => d.category).filter(Boolean))].sort((a, b) => a.localeCompare(b, "sk"));
-  $("#cat").innerHTML = `<option value="">Všetky kategórie</option>` + cats.map(c => `<option>${esc(c)}</option>`).join("");
-  $("#sort").value = state.sort;
-  if (!cats.includes(state.cat)) state.cat = "";
-  $("#cat").value = state.cat;
-  document.querySelectorAll("#quick .chip").forEach(c => c.setAttribute("aria-pressed", state.quick.has(c.dataset.quick)));
-  const nextFrom = Object.values(state.data.stores || {}).map(v => v.next_from).filter(Boolean).sort()[0];
-  const hasNext = state.data.deals.some(isNext);
-  $("#weeks").innerHTML = hasNext ? `<button class="chip" data-week="now" aria-pressed="true">Tento týždeň</button>
-    <button class="chip" data-week="next" aria-pressed="false">Budúci týždeň${nextFrom ? " · od " + fmtDate(nextFrom) : ""}</button>` : "";
-  $("#weeks").style.display = hasNext ? "" : "none";
-  $("#validity").innerHTML = stores.map(s => `<b class="sname ${esc(s)}">${esc(s)}</b> ${fmtRange(...storeRange(s))}`)
-    .join(' <span style="opacity:.4">|</span> ') || "Zatiaľ žiadne akcie";
+  buildHeader();
   render();
   syncNow();
 }
 
 function filtered() {
-  const q = norm(state.q).split(/\s+/).filter(Boolean);
-  let list = state.data.deals.filter(d =>
+  const q = searchTerms(state.q);
+  let list = state.data.deals.filter(d => shown(d) &&
     (state.week === "next" ? isNext(d) : !isNext(d)) &&
     (!state.quick.has("watched") || isWatched(d)) &&
     (!state.quick.has("big") || (d.discount ?? 0) >= 30) &&
@@ -444,7 +543,7 @@ function filtered() {
     (!state.quick.has("low") || histTag(d)?.good) &&
     (!state.stores.size || state.stores.has(d.store)) &&
     (!state.cat || d.category === state.cat) &&
-    q.every(w => norm(`${d.name} ${d.brand || ""} ${d.unit || ""} ${d.category || ""}`).includes(w)));
+    q.every(alts => alts.some(a => searchText(d).includes(a)) || unitText_(d).includes(alts[0])));
   const by = {
     disc: (a, b) => (b.discount ?? -1) - (a.discount ?? -1),
     price: (a, b) => payPrice(a) - payPrice(b),
@@ -456,6 +555,7 @@ function filtered() {
 
 function dealCard(d, showStore = true) {
   const inList = L().some(i => i.key === keyOf(d));
+  const ct = cardOnly(d), tag = ct.tag ? `<div><span class="cardtag">${esc(ct.tag)}</span></div>` : "";
   const [ff, ft] = flyerRange(d);
   const differs = (d.valid_from && d.valid_from !== ff) || (d.valid_to && d.valid_to !== ft);
   const dates = differs ? `len ${fmtRange(d.valid_from || ff, d.valid_to || ft)}` : "";
@@ -467,9 +567,11 @@ function dealCard(d, showStore = true) {
         <div><span class="club empTag">so zam. kartou</span></div>
         <div class="old" style="text-decoration:none">akcia ${eur(d.price)}${d.club_price != null && d.club_price < d.price ? ` · Clubcard ${eur(d.club_price)}` : ""}</div>
         ${d.old_price ? `<div class="oldrow"><span class="old">${eur(d.old_price)}</span><span class="pct">−${Math.round((1 - empPrice(d) / d.old_price) * 100)} %</span></div>` : ""}
+        ${tag}
       ` : `
         <div class="price">${eur(d.price)}</div>
         ${d.old_price || d.discount ? `<div class="oldrow">${d.old_price ? `<span class="old">${eur(d.old_price)}</span>` : ""}${d.discount ? `<span class="pct">−${d.discount} %</span>` : ""}</div>` : ""}
+        ${tag}
         ${d.club_price != null && d.club_price < d.price ? `<div><span class="club">${STORE_CLUB[d.store] || "Karta"} ${eur(d.club_price)}</span></div>` : ""}
       `}
     </div>
@@ -480,7 +582,7 @@ function dealCard(d, showStore = true) {
       ${histTag(d) ? `<span class="tag ${histTag(d).good ? "best" : "hist"}">${histTag(d).text}</span>` : ""}
       ${endsTag(d) ? `<span class="tag soon">${endsTag(d)}</span>` : ""}
       ${unitText(d) ? `<span class="unitp">${unitText(d)}</span>` : ""}</div>` : ""}
-    ${d.note ? `<div class="note">${esc(d.note)}</div>` : ""}
+    ${ct.rest ? `<div class="note">${esc(ct.rest)}</div>` : ""}
     <div class="btncol">
       <button class="addbtn eye ${isWatched(d) ? "on" : ""}" data-watch="${d._i}" aria-label="${isWatched(d) ? "Prestať sledovať" : "Sledovať"}">${EYE}</button>
       <button class="addbtn ${inList ? "on" : ""}" data-add="${esc(keyOf(d))}" aria-label="${inList ? "Odobrať z nákupu" : "Pridať do nákupu"}">${inList ? "✓" : "+"}</button>
@@ -499,11 +601,11 @@ function openSheet(d) {
   const inList = L().some(i => i.key === keyOf(d));
   const [ff, ft] = flyerRange(d);
   const from = d.valid_from || ff, to = d.valid_to || ft;
-  const h = d.hist, ht = histTag(d), link = flyerLink(d);
+  const h = d.hist, ht = histTag(d), link = flyerLink(d), ct = cardOnly(d);
   const row = (label, value) => value ? `<div class="srow"><span>${label}</span><b>${value}</b></div>` : "";
   $("#sheet").innerHTML = `
     <div class="grab"></div>
-    <button class="sclose" id="sheetClose" aria-label="Zavrieť">×</button>
+    <button class="sclose" aria-label="Zavrieť">×</button>
     <div class="store ${esc(d.store)}">${esc(d.store)}${d.category && d.category !== "Ostatné" ? ` <span class="cat">${esc(d.category)}</span>` : ""}</div>
     ${imgFor(d) ? `<img class="simg" src="${esc(imgFor(d))}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ""}
     <h2 class="sname-big">${esc(d.name)}</h2>
@@ -513,7 +615,9 @@ function openSheet(d) {
       ${d.old_price ? `<span class="old">${eur(d.old_price)}</span>` : ""}
       ${d.old_price ? `<span class="pct">−${Math.round((1 - payPrice(d) / d.old_price) * 100)} %</span>` : d.discount ? `<span class="pct">−${d.discount} %</span>` : ""}
     </div>
-    ${d.note ? `<div class="note">${esc(d.note)}</div>` : ""}
+    ${ct.tag ? `<div><span class="cardtag">${esc(ct.tag)}</span></div>` : ""}
+    ${ct.rest ? `<div class="note">${esc(ct.rest)}</div>` : ""}
+    ${priceChart(d)}
     <div class="sgrid">
       ${empPrice(d) != null ? row("Akciová cena", eur(d.price)) : ""}
       ${row(d.club_price != null && d.club_price < d.price ? (STORE_CLUB[d.store] || "S kartou") : "", d.club_price != null && d.club_price < d.price ? eur(d.club_price) : "")}
@@ -530,10 +634,30 @@ function openSheet(d) {
       ${link ? `<a class="btn" href="${esc(link)}" target="_blank" rel="noopener">Pozrieť v letáku</a>` : ""}
     </div>`;
   $("#sheet").dataset.idx = d._i;
-  if (!$("#sheet").hidden) return;  // already open: content refreshed only
-  $("#sheet").hidden = false; $("#sheetBack").hidden = false;
-  requestAnimationFrame(() => { $("#sheet").classList.add("open"); $("#sheetBack").classList.add("open"); });
-  lockScroll(true);
+  showSheet($("#sheet"));
+}
+
+// Price chart: this deal's price in earlier flyers (from docs/history.json) and now.
+function priceChart(d) {
+  const pts = [...(d.hist?.pts || []).filter(p => p[0] < d.valid_from), [d.valid_from, d.price]];
+  if (pts.length < 2) return "";
+  const W = 320, H = 120, L = 8, R = 52, T = 14, B = 22;
+  const t = pts.map(p => new Date(p[0]).getTime()), v = pts.map(p => p[1]);
+  const t0 = Math.min(...t), t1 = Math.max(...t), lo = Math.min(...v), hi = Math.max(...v);
+  const x = i => L + (t1 === t0 ? 0.5 : (t[i] - t0) / (t1 - t0)) * (W - L - R);
+  const y = val => hi === lo ? (T + H - B) / 2 : T + (hi - val) / (hi - lo) * (H - T - B);
+  const path = pts.map((p, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(p[1]).toFixed(1)}`).join(" ");
+  const last = pts.length - 1, prevMin = Math.min(...v.slice(0, last));
+  return `<div class="chart" aria-label="Vývoj akciovej ceny"><h3>Cena v predošlých letákoch</h3>
+    <svg viewBox="0 0 ${W} ${H}" role="img">
+      <line class="minline" x1="${L}" x2="${W - R}" y1="${y(prevMin).toFixed(1)}" y2="${y(prevMin).toFixed(1)}"/>
+      <text class="minlbl" x="${W - R + 6}" y="${(y(prevMin) + 4).toFixed(1)}">min ${eur(prevMin).replace(" €", "")}</text>
+      <path class="line" d="${path}"/>
+      ${pts.map((p, i) => `<circle class="dot ${i === last ? "now" : ""}" cx="${x(i).toFixed(1)}" cy="${y(p[1]).toFixed(1)}" r="${i === last ? 5 : 3.5}"><title>${fmtDate(p[0])}: ${eur(p[1])}</title></circle>`).join("")}
+      <text class="nowlbl" x="${(x(last) - 4).toFixed(1)}" y="${(y(v[last]) - 9).toFixed(1)}" text-anchor="end">${eur(v[last])}</text>
+      <text x="${L}" y="${H - 4}">${fmtDate(pts[0][0])}</text>
+      <text x="${(W - R).toFixed(0)}" y="${H - 4}" text-anchor="end">teraz</text>
+    </svg></div>`;
 }
 // iOS scrolls the page behind a sheet unless the body is pinned in place; remember where the list was.
 let lockedY = 0;
@@ -541,11 +665,21 @@ function lockScroll(on) {
   if (on) { lockedY = window.scrollY; document.body.style.top = `-${lockedY}px`; document.body.classList.add("noscroll"); }
   else { document.body.classList.remove("noscroll"); document.body.style.top = ""; window.scrollTo(0, lockedY); }
 }
+// One sheet at a time (deal detail, Filtre, Nastavenia) over a shared dimmed backdrop.
+let openEl = null;
+function showSheet(el) {
+  if (openEl === el) return;  // already open: content was just refreshed
+  if (openEl) { openEl.classList.remove("open"); openEl.hidden = true; }
+  else { $("#sheetBack").hidden = false; requestAnimationFrame(() => $("#sheetBack").classList.add("open")); lockScroll(true); }
+  openEl = el; el.hidden = false; el.scrollTop = 0;
+  requestAnimationFrame(() => el.classList.add("open"));
+}
 function closeSheet() {
-  if ($("#sheet").hidden) return;
-  $("#sheet").classList.remove("open"); $("#sheetBack").classList.remove("open");
+  if (!openEl) return;
+  const el = openEl; openEl = null;
+  el.classList.remove("open"); $("#sheetBack").classList.remove("open");
   lockScroll(false);
-  setTimeout(() => { $("#sheet").hidden = true; $("#sheetBack").hidden = true; }, 220);
+  setTimeout(() => { if (openEl !== el) el.hidden = true; if (!openEl) $("#sheetBack").hidden = true; }, 220);
 }
 
 const STORE_ORDER = ["Tesco", "Billa", "Lidl", "Kaufland", "Biedronka"];
@@ -570,7 +704,7 @@ function cheaperThan(a, b) {
   return norm(a.unit) === norm(b.unit) && payPrice(b) < payPrice(a) - 0.005;
 }
 function alternatives(d) {
-  return state.data.deals.filter(o => o.store !== d.store && !expired(o) && isNext(o) === isNext(d) && sameProduct(d, o) && cheaperThan(d, o))
+  return state.data.deals.filter(o => o.store !== d.store && shown(o) && !expired(o) && isNext(o) === isNext(d) && sameProduct(d, o) && cheaperThan(d, o))
     .sort((x, y) => (unitPay(x) ?? payPrice(x)) - (unitPay(y) ?? payPrice(y)));
 }
 const qtyOf = i => Math.max(1, i.qty || 1);
@@ -624,39 +758,67 @@ function renderDeals() {
   $("#view").innerHTML = offline + rulesNote + later + (sections || (later ? "" : `<div class="empty">Nič sa nenašlo.</div>`));
 }
 
-function renderList() {
+const catOf = i => i.cat || dealOfItem(i)?.category || "Ostatné";
+function itemRow(i) {
+  const d = !i.done && dealOfItem(i), alt = d && !state.shopMode ? alternatives(d)[0] : null;
+  return `<label class="item ${i.done ? "done" : ""}">
+    <input type="checkbox" data-done="${esc(i.key)}" ${i.done ? "checked" : ""}>
+    <div class="grow"><div class="name">${esc(i.name)}</div>
+      ${i.price ? `<div class="meta">${qtyOf(i) > 1 ? `${qtyOf(i)} × ` : ""}${eur(itemPrice(i))}${i.old_price && itemPrice(i) !== i.old_price ? ` <s>${eur(i.old_price)}</s>` : ""}${i.unit ? " · " + esc(i.unit) : ""}${qtyOf(i) > 1 ? ` · spolu <b>${eur(itemPrice(i) * qtyOf(i))}</b>` : ""}</div>` : ""}
+      ${!i.done && i.price && qtyOf(i) < minOf(i) ? `<div class="minwarn">Akciová cena ${eur(i.price)} platí až od ${minOf(i)} ks</div>` : ""}
+      ${alt ? `<div class="cheaper">Lacnejšie ${esc(inStore(alt.store))}: ${eur(payPrice(alt))}${alt.unit && norm(alt.unit) !== norm(i.unit) ? ` (${esc(alt.unit)}, ${unitText(alt)})` : ""}</div>` : ""}</div>
+    <div class="qty"><button class="qbtn" data-qty="-1" data-key="${esc(i.key)}" aria-label="Menej">−</button><span>${qtyOf(i)}</span><button class="qbtn" data-qty="1" data-key="${esc(i.key)}" aria-label="Viac">+</button></div>
+    ${state.shopMode ? "" : `<button class="x" data-del="${esc(i.key)}" aria-label="Odstrániť">×</button>`}</label>`;
+}
+const sumOf = items => items.reduce((s, i) => s + itemPrice(i) * qtyOf(i), 0);
+const savedOf = items => items.reduce((s, i) => s + (i.old_price ? (i.old_price - itemPrice(i)) * qtyOf(i) : 0), 0);
+const storeGroups = items => {
   const groups = {};
-  L().forEach(i => (groups[i.store || "Vlastné"] ??= []).push(i));
+  items.forEach(i => (groups[i.store || "Vlastné"] ??= []).push(i));
+  const known = [...STORE_ORDER, "Vlastné"];
+  return known.filter(g => groups[g]).concat(Object.keys(groups).filter(g => !known.includes(g))).map(g => [g, groups[g]]);
+};
+
+function renderList() {
   const open = L().filter(i => !i.done && i.price);
-  const sum = items => items.reduce((s, i) => s + itemPrice(i) * qtyOf(i), 0);
-  const saved = items => items.reduce((s, i) => s + (i.old_price ? (i.old_price - itemPrice(i)) * qtyOf(i) : 0), 0);
-  const order = [...STORE_ORDER, "Vlastné"].filter(g => groups[g]).concat(Object.keys(groups).filter(g => ![...STORE_ORDER, "Vlastné"].includes(g)));
   const seg = sync.code ? `<div class="row seg listseg">
       <button class="chip" data-target="mine" aria-pressed="${state.target !== "shared"}">Môj zoznam${state.mine.filter(i => !i.done).length ? " · " + state.mine.filter(i => !i.done).length : ""}</button>
       <button class="chip" data-target="shared" aria-pressed="${state.target === "shared"}">👥 Spoločný${state.shared.filter(i => !i.done).length ? " · " + state.shared.filter(i => !i.done).length : ""}</button>
     </div>` : "";
-  $("#view").innerHTML = seg + (isShared() || !sync.code ? syncPanel() : "") + `
-    <form class="addrow" id="addForm"><input id="addText" placeholder="Pridať vlastnú položku" autocomplete="off">
-      <button class="btn primary">Pridať</button></form>
-    ${order.map(g => {
-      const left = groups[g].filter(i => !i.done && i.price);
+  const addForm = `<form class="addrow" id="addForm"><input id="addText" placeholder="Pridať vlastnú položku" autocomplete="off">
+      <button class="btn primary">Pridať</button></form>`;
+  $("#view").classList.toggle("shopmode", state.shopMode);
+  if (state.shopMode) {
+    // Store mode: per store in aisle order, ticked items drop into "V košíku" at the bottom.
+    const left = L().filter(i => !i.done), done = L().filter(i => i.done);
+    $("#view").innerHTML = seg + `<div class="shopbar"><span class="meta">V košíku <b>${done.length} / ${L().length}</b>${open.length ? ` · zostáva ${eur(sumOf(open))}` : ""}</span>
+        <button class="btn" id="shopModeOff">Ukončiť</button></div>` + addForm +
+      (storeGroups(left).map(([g, items]) => {
+        const sorted = [...items].sort((a, b) => (CAT_ORDER.indexOf(catOf(a)) - CAT_ORDER.indexOf(catOf(b))) || a.name.localeCompare(b.name, "sk"));
+        let lastCat = null;
+        return `<div class="group"><span class="store ${esc(g)}">${esc(g)}</span></div>` + sorted.map(i => {
+          const c = g === "Vlastné" ? null : catOf(i), head = c && c !== lastCat ? `<div class="catsub">${esc(c)}</div>` : "";
+          lastCat = c; return head + itemRow(i);
+        }).join("");
+      }).join("") || (L().length ? `<div class="empty">Všetko je v košíku 🎉</div>` : `<div class="empty">Nákupný zoznam je prázdny.</div>`)) +
+      (done.length ? `<div class="group incart">V košíku (${done.length})</div><div class="incart">${done.map(itemRow).join("")}</div>
+        <div class="actions" style="justify-content:flex-end"><button class="btn" id="clearDone">Vymazať kúpené</button></div>` : "");
+    return;
+  }
+  $("#view").innerHTML = seg + (isShared() || !sync.code ? syncPanel() : "") +
+    (L().some(i => !i.done) ? `<div class="shopbar"><span class="meta">Idete nakupovať?</span><button class="btn primary" id="shopModeOn">🛒 Režim v obchode</button></div>` : "") +
+    addForm + `
+    ${storeGroups(L()).map(([g, items]) => {
+      const left = items.filter(i => !i.done && i.price);
       return `<div class="group"><span class="store ${esc(g)}">${esc(g)}</span>
-        ${left.length ? `<span class="meta">${eur(sum(left))}${saved(left) > 0.005 ? ` · ušetríš ${eur(saved(left))}` : ""}</span>` : ""}</div>` +
-      [...groups[g]].sort((a, b) => a.done - b.done).map(i => { const d = !i.done && dealOfItem(i), alt = d ? alternatives(d)[0] : null;
-        return `<label class="item ${i.done ? "done" : ""}">
-        <input type="checkbox" data-done="${esc(i.key)}" ${i.done ? "checked" : ""}>
-        <div class="grow"><div class="name">${esc(i.name)}</div>
-          ${i.price ? `<div class="meta">${qtyOf(i) > 1 ? `${qtyOf(i)} × ` : ""}${eur(itemPrice(i))}${i.old_price && itemPrice(i) !== i.old_price ? ` <s>${eur(i.old_price)}</s>` : ""}${i.unit ? " · " + esc(i.unit) : ""}${qtyOf(i) > 1 ? ` · spolu <b>${eur(itemPrice(i) * qtyOf(i))}</b>` : ""}</div>` : ""}
-          ${!i.done && i.price && qtyOf(i) < minOf(i) ? `<div class="minwarn">Akciová cena ${eur(i.price)} platí až od ${minOf(i)} ks</div>` : ""}
-          ${alt ? `<div class="cheaper">Lacnejšie ${esc(inStore(alt.store))}: ${eur(payPrice(alt))}${alt.unit && norm(alt.unit) !== norm(i.unit) ? ` (${esc(alt.unit)}, ${unitText(alt)})` : ""}</div>` : ""}</div>
-        <div class="qty"><button class="qbtn" data-qty="-1" data-key="${esc(i.key)}" aria-label="Menej">−</button><span>${qtyOf(i)}</span><button class="qbtn" data-qty="1" data-key="${esc(i.key)}" aria-label="Viac">+</button></div>
-        <button class="x" data-del="${esc(i.key)}" aria-label="Odstrániť">×</button></label>`; }).join("");
+        ${left.length ? `<span class="meta">${eur(sumOf(left))}${savedOf(left) > 0.005 ? ` · ušetríš ${eur(savedOf(left))}` : ""}</span>` : ""}</div>` +
+      [...items].sort((a, b) => a.done - b.done).map(itemRow).join("");
     }).join("")
       || `<div class="empty">Nákupný zoznam je prázdny.<br>Pridaj akcie tlačidlom +.</div>`}
     ${planBox()}
     ${L().length ? `<div class="summary">
-        <div><span class="meta">Spolu</span><b>${eur(sum(open))}</b></div>
-        ${saved(open) > 0.005 ? `<div><span class="meta">Ušetríš</span><b class="savings">${eur(saved(open))}</b></div>` : ""}
+        <div><span class="meta">Spolu</span><b>${eur(sumOf(open))}</b></div>
+        ${savedOf(open) > 0.005 ? `<div><span class="meta">Ušetríš</span><b class="savings">${eur(savedOf(open))}</b></div>` : ""}
       </div>
       <div class="actions" style="justify-content:flex-end">
         ${L().some(i => i.done) ? `<button class="btn" id="clearDone">Vymazať kúpené</button>` : ""}
@@ -690,8 +852,8 @@ function listText() {
 }
 
 function renderWatch() {
-  const matches = state.data.deals.filter(d => !expired(d) && !isNext(d) && isWatched(d));
-  const soon = state.data.deals.filter(d => isNext(d) && isWatched(d));
+  const matches = state.data.deals.filter(d => shown(d) && !expired(d) && !isNext(d) && isWatched(d));
+  const soon = state.data.deals.filter(d => shown(d) && isNext(d) && isWatched(d));
   $("#view").innerHTML = `
     <p class="meta">Napíš, čo bežne kupuješ. Keď je to v akcii, zvýrazní sa to v zozname akcií.</p>
     <form class="addrow" id="watchForm"><input id="watchText" placeholder="napr. maslo, Pilsner, kuracie prsia" autocomplete="off">
@@ -711,7 +873,11 @@ function render() {
   ({ deals: renderDeals, list: renderList, watch: renderWatch })[state.tab]();
   const open = state.mine.filter(i => !i.done).length + (sync.code ? state.shared.filter(i => !i.done).length : 0);
   $("#listBadge").innerHTML = open ? `<span class="badge">${open}</span>` : "";
-  const hits = state.data.deals.filter(d => !expired(d) && !isNext(d) && isWatched(d)).length;
+  const hits = state.data.deals.filter(d => shown(d) && !expired(d) && !isNext(d) && isWatched(d)).length;
+  const nf = state.quick.size + (state.cat ? 1 : 0);
+  $("#fcount").hidden = !nf; $("#fcount").textContent = nf; $("#filtersBtn").classList.toggle("active", nf > 0);
+  if (openEl === $("#fsheet")) renderFilters();
+  updateWake();
   $("#watchBadge").innerHTML = hits ? `<span class="badge">${hits}</span>` : "";
   document.querySelectorAll("nav button").forEach(b => b.toggleAttribute("aria-current", b.dataset.tab === state.tab));
   document.querySelectorAll("nav button[aria-current]").forEach(b => b.setAttribute("aria-current", "page"));
@@ -719,20 +885,86 @@ function render() {
 
 let searchTimer;  // redraw once typing pauses, not on every letter
 $("#q").addEventListener("input", e => { clearTimeout(searchTimer); searchTimer = setTimeout(() => { state.q = e.target.value; render(); }, 150); });
-$("#emp").setAttribute("aria-pressed", state.emp);
-$("#emp").addEventListener("click", e => {
-  state.emp = !state.emp; save("akcie.emp", state.emp);
-  e.target.setAttribute("aria-pressed", state.emp); render();
+// ---------- Filtre (one button instead of three rows of chips)
+const QUICK = [["watched", "👁 Sledované"], ["big", "−30 % a viac"], ["food", "Potraviny"], ["drug", "Drogéria"], ["low", "Historicky najlacnejšie"]];
+const SORTS = [["disc", "Najväčšia zľava"], ["price", "Najnižšia cena"], ["unit", "Najlacnejšie za kg / l"], ["name", "Podľa názvu"]];
+function renderFilters() {
+  const cats = CAT_ORDER.filter(c => state.data.deals.some(d => d.category === c));
+  const n = filtered().filter(d => !expired(d)).length;
+  const chip = (attr, val, label, on) => `<button class="chip" data-${attr}="${esc(val)}" aria-pressed="${on}">${esc(label)}</button>`;
+  $("#fsheet").innerHTML = `<div class="grab"></div><button class="sclose" aria-label="Zavrieť">×</button>
+    <h2>Filtre</h2>
+    <h3>Rýchle filtre</h3><div class="wrap">${QUICK.map(([k, l]) => chip("quick", k, l, state.quick.has(k))).join("")}</div>
+    <h3>Kategória</h3><div class="wrap">${chip("cat", "", "Všetky", !state.cat)}${cats.map(c => chip("cat", c, c, state.cat === c)).join("")}</div>
+    <h3>Zoradiť</h3><div class="wrap">${SORTS.map(([k, l]) => chip("sort", k, l, state.sort === k)).join("")}</div>
+    <div class="sheetfoot"><button class="btn" id="fReset">Zrušiť filtre</button><button class="btn primary" id="fDone">Zobraziť ${n} akcií</button></div>`;
+}
+$("#filtersBtn").addEventListener("click", () => { renderFilters(); showSheet($("#fsheet")); });
+$("#fsheet").addEventListener("click", e => {
+  const t = e.target.closest("button"); if (!t) return;
+  if (t.dataset.quick) {
+    const q = t.dataset.quick;
+    if (state.quick.has(q)) state.quick.delete(q);
+    else { state.quick.add(q); if (q === "food") state.quick.delete("drug"); if (q === "drug") state.quick.delete("food"); }
+    save("akcie.quick", [...state.quick]);
+  } else if (t.dataset.cat !== undefined) { state.cat = t.dataset.cat; save("akcie.cat", state.cat); }
+  else if (t.dataset.sort) { state.sort = t.dataset.sort; save("akcie.sort", state.sort); }
+  else if (t.id === "fReset") { state.quick.clear(); state.cat = ""; save("akcie.quick", []); save("akcie.cat", ""); }
+  else if (t.id === "fDone") { closeSheet(); window.scrollTo(0, 0); return; }
+  else return;
+  render();  // the list behind updates right away; render() also refreshes this sheet
 });
-$("#quick").addEventListener("click", e => {
-  const q = e.target.dataset.quick; if (!q) return;
-  if (state.quick.has(q)) state.quick.delete(q); else {
-    state.quick.add(q);
-    if (q === "food") state.quick.delete("drug"); if (q === "drug") state.quick.delete("food");
+
+// ---------- Nastavenia
+function applyTheme() {
+  if (state.theme === "light" || state.theme === "dark") document.documentElement.dataset.theme = state.theme;
+  else delete document.documentElement.dataset.theme;
+  const light = state.theme === "light" || (state.theme !== "dark" && matchMedia("(prefers-color-scheme: light)").matches);
+  document.querySelector('meta[name="theme-color"]').content = light ? "#f4f5f7" : "#121417";
+}
+matchMedia("(prefers-color-scheme: light)").addEventListener?.("change", applyTheme);
+applyTheme();
+function renderSettings() {
+  const stores = Object.keys(state.data.stores || {}).sort();
+  const themes = [["auto", "Podľa telefónu"], ["dark", "Tmavý"], ["light", "Svetlý"]];
+  $("#ssheet").innerHTML = `<div class="grab"></div><button class="sclose" aria-label="Zavrieť">×</button>
+    <h2>Nastavenia</h2>
+    <h3>Ceny</h3>
+    <label class="setrow"><span>Zamestnanecká karta Tesco<small>−15 % navyše k akciovej cene</small></span>
+      <input type="checkbox" class="switch" id="setEmp" ${state.emp ? "checked" : ""}></label>
+    <h3>Obchody, kam chodím</h3>
+    ${stores.map(s => `<label class="setrow"><span class="sname ${esc(s)}">${esc(s)}</span>
+      <input type="checkbox" class="switch" data-hide="${esc(s)}" ${state.hidden.has(s) ? "" : "checked"}></label>`).join("")}
+    <p class="meta">Vypnuté obchody sa nezobrazia v akciách, sledovaných ani pri „lacnejšie inde“.</p>
+    <h3>Vzhľad</h3>
+    <div class="wrap">${themes.map(([k, l]) => `<button class="chip" data-theme="${k}" aria-pressed="${state.theme === k}">${l}</button>`).join("")}</div>`;
+}
+$("#settingsBtn").addEventListener("click", () => { renderSettings(); showSheet($("#ssheet")); });
+$("#ssheet").addEventListener("change", e => {
+  const t = e.target;
+  if (t.id === "setEmp") { state.emp = t.checked; save("akcie.emp", state.emp); }
+  else if (t.dataset.hide) {
+    t.checked ? state.hidden.delete(t.dataset.hide) : state.hidden.add(t.dataset.hide);
+    save("akcie.hidden", [...state.hidden]); save("akcie.stores", [...state.stores]); buildHeader();
   }
-  document.querySelectorAll("#quick .chip").forEach(c => c.setAttribute("aria-pressed", state.quick.has(c.dataset.quick)));
-  save("akcie.quick", [...state.quick]); render();
+  render();
 });
+$("#ssheet").addEventListener("click", e => {
+  const th = e.target.closest("[data-theme]")?.dataset.theme; if (!th) return;
+  state.theme = th; save("akcie.theme", th); applyTheme(); renderSettings();
+});
+
+// ---------- Store mode keeps the screen on (Wake Lock) while the Nákup tab is open
+let wake = null;
+async function updateWake() {
+  const want = state.shopMode && state.tab === "list" && !document.hidden;
+  try {
+    if (want && !wake && navigator.wakeLock) { wake = await navigator.wakeLock.request("screen"); wake.addEventListener("release", () => { wake = null; }); }
+    else if (!want && wake) { await wake.release(); wake = null; }
+  } catch { wake = null; }
+}
+document.addEventListener("visibilitychange", updateWake);
+
 $("#view").addEventListener("click", e => {
   if (e.target.dataset.goweek) document.querySelector(`#weeks [data-week="${e.target.dataset.goweek}"]`)?.click();
   const s = e.target.dataset.ended;
@@ -744,8 +976,6 @@ $("#weeks").addEventListener("click", e => {
   document.querySelectorAll("#weeks .chip").forEach(c => c.setAttribute("aria-pressed", c.dataset.week === w));
   render();
 });
-$("#cat").addEventListener("change", e => { state.cat = e.target.value; save("akcie.cat", state.cat); render(); });
-$("#sort").addEventListener("change", e => { state.sort = e.target.value; save("akcie.sort", state.sort); render(); });
 $("#stores").addEventListener("click", e => {
   const s = e.target.dataset.store; if (!s) return;
   state.stores.has(s) ? state.stores.delete(s) : state.stores.add(s);
@@ -761,25 +991,28 @@ $("#view").addEventListener("click", e => {
   if (card && !e.target.closest("button, a") && card.dataset.idx) { openSheet(state.data.deals[+card.dataset.idx]); return; }
 });
 $("#sheetBack").addEventListener("click", closeSheet);
+document.addEventListener("click", e => { if (e.target.closest(".sclose")) closeSheet(); });
 $("#sheet").addEventListener("click", e => {
-  if (e.target.id === "sheetClose") return closeSheet();
   if (e.target.closest("[data-add], [data-watch]")) {
     const btn = e.target.closest("[data-add], [data-watch]");
     handleAction(btn);
     openSheet(state.data.deals[+$("#sheet").dataset.idx]);
   }
 });
-let sheetY = null;
-$("#sheet").addEventListener("touchstart", e => { sheetY = $("#sheet").scrollTop <= 0 ? e.touches[0].clientY : null; }, { passive: true });
-$("#sheet").addEventListener("touchmove", e => {
-  if (sheetY == null) return; const dy = e.touches[0].clientY - sheetY;
-  if (dy > 0) $("#sheet").style.transform = `translateY(${dy}px)`;
-}, { passive: true });
-$("#sheet").addEventListener("touchend", e => {
-  if (sheetY == null) return; const dy = e.changedTouches[0].clientY - sheetY; sheetY = null;
-  $("#sheet").style.transform = ""; if (dy > 90) closeSheet();
+// Swipe a sheet down to close it.
+document.querySelectorAll(".sheet").forEach(sh => {
+  let y0 = null;
+  sh.addEventListener("touchstart", e => { y0 = sh.scrollTop <= 0 ? e.touches[0].clientY : null; }, { passive: true });
+  sh.addEventListener("touchmove", e => {
+    if (y0 == null) return; const dy = e.touches[0].clientY - y0;
+    if (dy > 0) sh.style.transform = `translateY(${dy}px)`;
+  }, { passive: true });
+  sh.addEventListener("touchend", e => {
+    if (y0 == null) return; const dy = e.changedTouches[0].clientY - y0; y0 = null;
+    sh.style.transform = ""; if (dy > 90) closeSheet();
+  });
 });
-document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("#sheet").hidden) closeSheet(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && openEl) closeSheet(); });
 $("#view").addEventListener("click", e => { if (e.target.dataset.del || e.target.dataset.qty) e.preventDefault(); handleAction(e.target); });
 function handleAction(target) {
   const t = target;
@@ -794,7 +1027,7 @@ function handleAction(target) {
       const d = state.data.deals.find(d => keyOf(d) === t.dataset.add);
       const min = minQty(d);
       L().push({ key: keyOf(d), name: d.name, store: d.store, price: payPrice(d), old_price: d.old_price, unit: d.unit,
-                 qty: min, min, done: false, t: now() });
+                 qty: min, min, cat: d.category, done: false, t: now() });
     }
     saveL(); render(); syncSoon();
   } else if (t.dataset.target) {
@@ -818,6 +1051,8 @@ function handleAction(target) {
     setL(L().filter(i => i.key !== t.dataset.del)); saveL(); render(); syncSoon();
   } else if (t.dataset.unwatch) {
     state.watch = state.watch.filter(w => w !== t.dataset.unwatch); save("akcie.watch", state.watch); render();
+  } else if (t.id === "shopModeOn" || t.id === "shopModeOff") {
+    state.shopMode = t.id === "shopModeOn"; save("akcie.shopMode", state.shopMode); render(); window.scrollTo(0, 0);
   } else if (t.id === "shareList") {
     const text = listText();
     if (navigator.share) navigator.share({ text }).catch(() => {});

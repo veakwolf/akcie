@@ -1,7 +1,7 @@
 // Offline support for Akcie Trnava.
 // The app and the last downloaded deals are kept in the phone. Online, everything comes from the network
 // first (so updates show up right away); without signal, or if the network takes too long, the saved copy is used.
-const CACHE = "akcie-v1";
+const CACHE = "akcie-v2";
 const CORE = ["./", "index.html", "deals.json", "images.json", "manifest.webmanifest", "icon-180.png", "icon-512.png"];
 const FONTS = ["fonts.googleapis.com", "fonts.gstatic.com"];
 const WAIT_MS = 4000;  // weak signal in a store: after this, show the saved copy

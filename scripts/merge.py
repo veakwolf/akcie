@@ -228,7 +228,8 @@ def update_history(deals):
                     by_date[r[0]] = r
         earlier = sorted(by_date.values())
         if earlier:
-            d["hist"] = dict(n=len(earlier), min=min(r[1] for r in earlier), last=earlier[-1][1], since=earlier[0][0])
+            d["hist"] = dict(n=len(earlier), min=min(r[1] for r in earlier), last=earlier[-1][1], since=earlier[0][0],
+                             pts=[[r[0], r[1]] for r in earlier[-11:]])  # for the price chart in the app
     HISTORY.write_text(json.dumps(hist, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
 
