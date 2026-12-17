@@ -1,0 +1,106 @@
+14
+1
+2
+4
+7
+3
+5
+6
+Ceny platia
+od 16. 12.do 24. 12.2026
+alebo do vypredania zásob.
+Tesco údené
+bravčové plece
+balené, 1 kg
+Bežná cena: 1 kg = 9,99
+S Clubcard: 1 kg = 7,99
+Tauris Toreador
+saláma XXL****
+balená, 300 g
+Bežná cena: 6,29 (1 kg = 20,97)
+S Clubcard: 1 kg = 16,63
+Mecom
+Kohút klobása***
+balená, 230 g
+Bežná cena: 2,85 (1 kg = 12,39)
+S Clubcard: 1 kg = 9,78
+Tauris
+Zipser šunka
+originál XXL
+balená, 250 g
+Bežná cena: 4,99 (1 kg = 19,96)
+S Clubcard: 1 kg = 15,96
+Tesco údené
+moravské mäso**
+balené, 1 kg
+Bežná cena: 1 kg = 8,69
+S Clubcard: 1 kg = 6,95
+Tauris Pikador
+klobása***
+balená, 210 g
+Bežná cena: 4,85 (1 kg = 23,10)
+S Clubcard: 1 kg = 18,05
+1
+2
+3
+4
+5
+6
+7
+Clubcard
+cena
+Bežná
+cena
+3,79
+−21%
+4,85
+Clubcard
+cena
+Bežná
+cena
+6,95
+−20%
+8,69
+Clubcard
+cena
+Bežná
+cena
+3,99
+−20%
+4,99
+Clubcard
+cena
+Bežná
+cena
+2,25
+−21%
+2,85
+Clubcard
+cena
+Bežná
+cena
+4,99
+−20%
+6,29
+Clubcard
+cena
+Bežná
+cena
+7,99
+−20%
+9,99
+Clubcard
+cena
+Bežná
+cena
+10,39
+−20%
+12,99
+Tesco údená
+krkovička bez kosti
+balená, 1 kg
+Bežná cena: 1 kg = 12,99
+S Clubcard: 1 kg = 10,39
+**Neplatí pre hypermarket Myjava
+***Neplatí pre hypermarkety: Myjava, Trebišov, Vráble
+****Neplatí pre hypermarket Vráble
