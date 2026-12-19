@@ -278,23 +278,62 @@ def reuse(folder, pdf_url, week_dir):
     return None, None
 
 
-def adopt_same_text(out, week_dir):
-    """Stores sometimes re-upload the same flyer under a new URL. If an earlier folder has exactly the
-    same page texts and is already processed, take over its AI results instead of processing it again."""
-    mine = {f.name: f.read_text(encoding="utf-8") for f in (out / "pages").glob("p*.txt")}
-    if not mine:
-        return None
-    for old in sorted((p for p in WEEKS.iterdir() if p.is_dir() and p != week_dir), reverse=True):
-        for cand in old.iterdir():
-            if not (cand / "ai.jsonl").exists() or not (cand / "pages").is_dir():
+# Lines that change when a store re-uploads the same flyer (date banner, legal text, issue number).
+BOILERPLATE = re.compile(r"vplatnostido|^od(pondelka|utorka|stredy|štvrtka|piatka|soboty|nedele)\d|ponukatovaru|chybyvtlač|"
+                         r"cenysúbez|firmalidl|vbaleniach|odbermožn|^regiónsk|^\d\d/20\d\d$|^fotografieprod|\.indd", re.I)
+
+
+DIGITS = str.maketrans("⁰¹²³⁴⁵⁶⁷⁸⁹", "0123456789")
+
+
+def content_key(text):
+    """The page's lines without boilerplate, spacing and order: equal keys mean the same products and prices."""
+    lines = (re.sub(r"\s+", "", x) for x in text.translate(DIGITS).splitlines())
+    return tuple(sorted(x for x in lines if x and not BOILERPLATE.search(x)))
+
+
+def confirmed(rows, text):
+    """Share of the rows whose price is printed on the page ("1.29", "1,29" or Billa's "129" / "069").
+    Catches rows saved under a wrong page number, which must not be copied to another flyer."""
+    text = text.translate(DIGITS)
+    hit = sum(any(x in text for x in (f"{r['price']:.2f}", f"{r['price']:.2f}".replace(".", ","),
+                                      f"{round(r['price'] * 100):03d}")) for r in rows)
+    return hit / len(rows) if rows else 1
+
+
+def carry_ai(pages, sources):
+    """Take over finished AI results page by page. Stores re-upload the same flyer with small changes, often
+    under a new URL (Lidl every Thursday), so only pages whose content really changed need processing again.
+    sources: [(page texts, deal rows, processed pages)], best first. Returns (rows, processed pages)."""
+    keys, rows, done = {p: content_key(t) for p, t in pages.items()}, [], set()
+    for old_pages, old_rows, old_done in sources:
+        on = {q: [r for r in old_rows if r.get("page") == q] for q in old_done if q in old_pages}
+        shares = {q: confirmed(r, old_pages[q]) for q, r in on.items()}
+        with_rows = [q for q in on if on[q]]
+        # A page without deals proves nothing by itself, so trust it only if the numbering is right elsewhere.
+        reliable = sum(shares[q] >= 0.8 for q in with_rows) >= 0.9 * len(with_rows)
+        old = {}
+        for q in on:
+            if shares[q] >= 0.8 and (on[q] or reliable):
+                old.setdefault(content_key(old_pages[q]), []).append(q)
+        for p, k in keys.items():
+            if p in done or not k or k not in old:
                 continue
-            theirs = {f.name: f.read_text(encoding="utf-8") for f in (cand / "pages").glob("p*.txt")}
-            if theirs == mine:
-                for name in ("ai.jsonl", "ai_pages.txt"):
-                    if (cand / name).exists():
-                        shutil.copy(cand / name, out / name)
-                return cand
-    return None
+            q = p if p in old[k] else old[k][0]
+            rows += [dict(r, page=p) for r in on[q]]
+            done.add(p)
+    return sorted(rows, key=lambda r: r["page"]), sorted(done)
+
+
+def earlier_copies(store, info, week_dir):
+    """Processed folders of the same store and the same validity from earlier days (also its *_next folder)."""
+    for old in sorted((p for p in WEEKS.iterdir() if p.is_dir() and p != week_dir), reverse=True):
+        for cand in sorted(old.glob(f"{store}*")):
+            if not (cand / "ai_pages.txt").exists() or not (cand / "meta.json").exists():
+                continue
+            meta = json.loads((cand / "meta.json").read_text(encoding="utf-8"))
+            if meta["store"] == NAMES[store] and info["valid_to"] and (meta["valid_from"], meta["valid_to"]) == (info["valid_from"], info["valid_to"]):
+                yield (saved_pages(cand), *saved_ai(cand))
 
 
 def render_images(pdf, out, kept):
@@ -324,21 +363,17 @@ def saved_ai(out):
 def extract(store, pdf, info, week_dir, folder=None):
     out = week_dir / (folder or store)
     pages = food_pages(pdf)
-    old_pages, (old_rows, old_done) = saved_pages(out), saved_ai(out)
+    rows, done = carry_ai(pages, [(saved_pages(out), *saved_ai(out)), *earlier_copies(store, info, week_dir)])
     if out.exists():
         shutil.rmtree(out)
     (out / "pages").mkdir(parents=True)
     for p, t in pages.items():
         (out / "pages" / f"p{p:03d}.txt").write_text(t, encoding="utf-8")
     kept = list(pages)
-    # Keep the AI results of pages whose text is the same, even if their number moved.
-    by_text = {t: p for p, t in pages.items()}
-    moved = {p: p if pages.get(p) == old_pages[p] else by_text[old_pages[p]]
-             for p in old_done if old_pages.get(p) in by_text}
-    if moved:
-        rows = [dict(r, page=moved[r["page"]]) for r in old_rows if r.get("page") in moved]
+    if done:
         (out / "ai.jsonl").write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
-        (out / "ai_pages.txt").write_text(" ".join(map(str, sorted(set(moved.values())))) + "\n", encoding="utf-8")
+        (out / "ai_pages.txt").write_text(" ".join(map(str, done)) + "\n", encoding="utf-8")
+        print(f"{out.name}: kept {len(rows)} AI deals from {len(done)}/{len(kept)} unchanged pages")
     if store in IMAGE_STORES:  # layout where text order doesn't match the price boxes
         render_images(pdf, out, kept)
     meta = dict(store=NAMES[store], **info, pages_total=page_count(pdf), pages_kept=kept,
@@ -404,9 +439,6 @@ def main():
                     pdf = pathlib.Path(tmp) / f"{folder}.pdf"
                     pdf.write_bytes(get(info["pdf"], binary=True))
                 metas[folder] = extract(store, pdf, info, week_dir, folder)
-                same = adopt_same_text(week_dir / folder, week_dir)
-                if same:
-                    print(f"{folder}: same pages as {same.parent.name}/{same.name}, took over its AI results")
                 print(f"{folder}: {len(metas[folder]['pages_kept'])}/{metas[folder]['pages_total']} pages, "
                       f"valid {info['valid_from']} – {info['valid_to']}")
             except Exception as e:  # one broken store must not stop the others
