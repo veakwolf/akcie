@@ -304,28 +304,67 @@ def render_images(pdf, out, kept):
                         "-singlefile", str(pdf), str(out / "img" / f"p{p:03d}")], capture_output=True)
 
 
+def food_pages(pdf):
+    """{page number: text} of the pages worth processing."""
+    texts = {p: page_text(pdf, p) for p in range(1, page_count(pdf) + 1)}
+    return {p: t for p, t in texts.items() if len(FOOD.findall(t)) >= 3}
+
+
+def saved_pages(out):
+    return {int(f.stem[1:]): f.read_text(encoding="utf-8") for f in (out / "pages").glob("p*.txt")}
+
+
+def saved_ai(out):
+    """(deal rows, processed page numbers) of a store folder."""
+    ai, done = out / "ai.jsonl", out / "ai_pages.txt"
+    rows = [json.loads(x) for x in ai.read_text(encoding="utf-8").splitlines() if x.strip()] if ai.exists() else []
+    return rows, [int(p) for p in done.read_text().split()] if done.exists() else []
+
+
 def extract(store, pdf, info, week_dir, folder=None):
     out = week_dir / (folder or store)
-    old_pages, old_ai = {}, {}
-    if out.exists():  # keep AI results if the re-downloaded flyer has the same text
-        old_pages = {f.name: f.read_bytes() for f in (out / "pages").glob("p*.txt")}
-        old_ai = {n: (out / n).read_bytes() for n in ("ai.jsonl", "ai_pages.txt") if (out / n).exists()}
+    pages = food_pages(pdf)
+    old_pages, (old_rows, old_done) = saved_pages(out), saved_ai(out)
+    if out.exists():
         shutil.rmtree(out)
     (out / "pages").mkdir(parents=True)
-    kept = []
-    for p in range(1, page_count(pdf) + 1):
-        t = page_text(pdf, p)
-        if len(FOOD.findall(t)) >= 3:
-            (out / "pages" / f"p{p:03d}.txt").write_text(t, encoding="utf-8")
-            kept.append(p)
-    if old_ai and old_pages == {f.name: f.read_bytes() for f in (out / "pages").glob("p*.txt")}:
-        for n, b in old_ai.items():
-            (out / n).write_bytes(b)
+    for p, t in pages.items():
+        (out / "pages" / f"p{p:03d}.txt").write_text(t, encoding="utf-8")
+    kept = list(pages)
+    # Keep the AI results of pages whose text is the same, even if their number moved.
+    by_text = {t: p for p, t in pages.items()}
+    moved = {p: p if pages.get(p) == old_pages[p] else by_text[old_pages[p]]
+             for p in old_done if old_pages.get(p) in by_text}
+    if moved:
+        rows = [dict(r, page=moved[r["page"]]) for r in old_rows if r.get("page") in moved]
+        (out / "ai.jsonl").write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
+        (out / "ai_pages.txt").write_text(" ".join(map(str, sorted(set(moved.values())))) + "\n", encoding="utf-8")
     if store in IMAGE_STORES:  # layout where text order doesn't match the price boxes
         render_images(pdf, out, kept)
     meta = dict(store=NAMES[store], **info, pages_total=page_count(pdf), pages_kept=kept,
                 images=store in IMAGE_STORES)
     (out / "meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=1), encoding="utf-8")
+    return meta
+
+
+def refresh(store, info, week_dir, folder, tmp):
+    """The folder already holds this PDF URL, but stores sometimes replace the file behind the same URL
+    (Lidl, December 2026). Compare the texts and extract again if they differ."""
+    out = week_dir / folder
+    meta = json.loads((out / "meta.json").read_text(encoding="utf-8"))
+    try:
+        pdf = pathlib.Path(tmp) / f"{folder}.pdf"
+        pdf.write_bytes(get(info["pdf"], binary=True))
+        changed = food_pages(pdf) != saved_pages(out)
+    except Exception as e:  # the saved copy is still good
+        print(f"{folder}: could not check for changes, kept the saved copy ({type(e).__name__}: {e})", file=sys.stderr)
+        return meta
+    if changed:
+        meta = extract(store, pdf, info, week_dir, folder)
+        todo = sorted(set(meta["pages_kept"]) - set(saved_ai(out)[1]))
+        print(f"{folder}: the flyer changed behind the same URL, extracted again; pages to process: {todo}")
+    elif store in IMAGE_STORES:  # images are not in git, so render them again
+        render_images(pdf, out, meta["pages_kept"])
     return meta
 
 
@@ -354,21 +393,13 @@ def main():
                         continue
                     here = week_dir / folder / "meta.json"
                     if here.exists() and json.loads(here.read_text(encoding="utf-8")).get("pdf") == info["pdf"]:
-                        metas[folder] = json.loads(here.read_text(encoding="utf-8"))
-                        print(f"{folder}: already downloaded today, kept (incl. AI results)")
-                        if store in IMAGE_STORES:  # images are not in git, so render them again
-                            pdf = pathlib.Path(tmp) / f"{folder}.pdf"
-                            pdf.write_bytes(get(info["pdf"], binary=True))
-                            render_images(pdf, week_dir / folder, metas[folder]["pages_kept"])
+                        print(f"{folder}: already downloaded today (incl. AI results)")
+                        metas[folder] = refresh(store, info, week_dir, folder, tmp)
                         continue
                     meta, src = reuse(folder, info["pdf"], week_dir)
                     if meta:
-                        metas[folder] = meta
                         print(f"{folder}: same flyer as {src.parent.name}/{src.name}, reused (incl. AI results)")
-                        if store in IMAGE_STORES:
-                            pdf = pathlib.Path(tmp) / f"{folder}.pdf"
-                            pdf.write_bytes(get(info["pdf"], binary=True))
-                            render_images(pdf, week_dir / folder, meta["pages_kept"])
+                        metas[folder] = refresh(store, info, week_dir, folder, tmp)
                         continue
                     pdf = pathlib.Path(tmp) / f"{folder}.pdf"
                     pdf.write_bytes(get(info["pdf"], binary=True))

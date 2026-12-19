@@ -42,7 +42,8 @@ Appka je `docs/index.html` + `docs/sw.js` (GitHub Pages z priečinka `docs/`).
      bez AI) – aktuálny aj budúci týždeň; nespotrebný tovar (Silvercrest,
      Livarno, dózy, formy…) sa vyhadzuje,
    - leták, ktorý sa nezmenil, sa len prevezme z predošlého dňa, takže nové
-     AI spracovanie netreba,
+     AI spracovanie netreba; keď obchod vymení PDF pod tou istou adresou, text sa
+     stiahne nanovo a AI spracuje len zmenené strany,
    - keď obchod neodpovie (Tesco občas vráti GitHubu 403), skúsi to ešte 2× a
      potom ponechá včerajšiu kópiu, ak ešte platí,
    - obrázky strán (Lidl) idú do vetvy `stranky`, ktorá sa zakaždým prepíše.
