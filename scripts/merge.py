@@ -266,6 +266,8 @@ def main():
             rows = [d for d in fallback["deals"] if d["_dir"] == store_dir.name]
             deals += rows
             report.append(f"{store_dir.name}: no ai.jsonl, using {len(rows)} rule-based deals")
+            if not upcoming:
+                stores[store]["todo"] = len(meta["pages_kept"])  # the app names stores that aren't ready
             continue
         any_ai = True
         ok, bad, seen = 0, [], set()
@@ -295,6 +297,14 @@ def main():
                                         (store_dir / "ai_pages.txt").read_text().split())})
         missing = [p for p in meta["pages_kept"] if p not in done]
         complete = complete and not missing
+        if missing and not upcoming:
+            stores[store]["todo"] = len(missing)
+        # A page marked done without a single deal although it prints several offers was probably skipped.
+        used = {d.get("page") for d in deals if d["store"] == store and d["upcoming"] == upcoming}
+        empty = [p for p in done if p not in used and (store_dir / f"pages/p{p:03d}.txt").exists()
+                 and len(re.findall(r"Bežná cena|−\d+ ?%", (store_dir / f"pages/p{p:03d}.txt").read_text(encoding="utf-8"))) >= 4]
+        if empty:
+            report.append(f"  check: pages with offers but no deals: {empty}")
         report.append(f"{store_dir.name}: {ok} deals, {len(bad)} rejected"
                       + (f", pages NOT processed: {missing}" if missing else ", all pages processed"))
         report += bad[:15]

@@ -331,7 +331,7 @@ def earlier_copies(store, info, week_dir):
         for cand in sorted(old.glob(f"{store}*")):
             if not (cand / "ai_pages.txt").exists() or not (cand / "meta.json").exists():
                 continue
-            meta = json.loads((cand / "meta.json").read_text(encoding="utf-8"))
+            meta = printed_dates(json.loads((cand / "meta.json").read_text(encoding="utf-8")), saved_pages(cand))
             if meta["store"] == NAMES[store] and info["valid_to"] and (meta["valid_from"], meta["valid_to"]) == (info["valid_from"], info["valid_to"]):
                 yield (saved_pages(cand), *saved_ai(cand))
 
@@ -360,9 +360,33 @@ def saved_ai(out):
     return rows, [int(p) for p in done.read_text().split()] if done.exists() else []
 
 
+RANGE = re.compile(r"(\d{1,2})\. ?(\d{1,2})\. ?(?:–|-|do) ?(\d{1,2})\. ?(\d{1,2})\. ?(\d{4})")
+
+
+def printed_dates(info, pages):
+    """Tesco's website gave 26. 12. as the end of a flyer that says 24. 12. on nearly every page (December 2026).
+    If at least a third of the pages print the same range with the known start, its end wins."""
+    seen = {}
+    for text in pages.values():
+        for d1, m1, d2, m2, y in set(RANGE.findall(text)):
+            try:
+                end = dt.date(int(y), int(m2), int(d2))
+                start = dt.date(int(y) - (int(m1) > int(m2)), int(m1), int(d1))
+            except ValueError:
+                continue
+            if start.isoformat() == info["valid_from"]:
+                seen[end.isoformat()] = seen.get(end.isoformat(), 0) + 1
+    end = max(seen, key=seen.get) if seen else None
+    if end and end != info["valid_to"] and seen[end] >= len(pages) / 3:
+        print(f"printed end date {end} replaces {info['valid_to']} from the website")
+        return dict(info, valid_to=end)
+    return info
+
+
 def extract(store, pdf, info, week_dir, folder=None):
     out = week_dir / (folder or store)
     pages = food_pages(pdf)
+    info = printed_dates(info, pages)
     rows, done = carry_ai(pages, [(saved_pages(out), *saved_ai(out)), *earlier_copies(store, info, week_dir)])
     if out.exists():
         shutil.rmtree(out)
@@ -387,6 +411,10 @@ def refresh(store, info, week_dir, folder, tmp):
     (Lidl, December 2026). Compare the texts and extract again if they differ."""
     out = week_dir / folder
     meta = json.loads((out / "meta.json").read_text(encoding="utf-8"))
+    fixed = printed_dates(meta, saved_pages(out))
+    if fixed != meta:
+        meta = fixed
+        (out / "meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=1), encoding="utf-8")
     try:
         pdf = pathlib.Path(tmp) / f"{folder}.pdf"
         pdf.write_bytes(get(info["pdf"], binary=True))
