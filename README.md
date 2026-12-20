@@ -4,11 +4,10 @@
 
 ## Čo appka vie
 
-- **Čo kúpiť**: pri každej z vašich vecí najlepšia ponuka,
-  obchod, kde celý zoznam vyjde najlacnejšie, porovnanie obchodov a čo končí
-  dnes alebo zajtra. Veci sa vyberajú ťuknutím a sú uložené len v telefóne.
 - **Všetky akcie** (úvodná obrazovka) podľa obchodu, vyhľadávanie (rozumie aj iným tvarom slov: „kurča“
   nájde „kuracie“), cena za kg/l, „najlacnejšie“, „končí zajtra“.
+- **Sledované**: slová, ktoré bežne kupuješ (aj tlačidlom Sledovať v detaile
+  akcie); zvýrazňujú sa v akciách a na jednom mieste ukazujú, čo je v akcii.
 - **Filtre** (rýchle filtre, kategória, zoradenie) sú pod tlačidlom vedľa
   vyhľadávania; číslo ukazuje, koľko je zapnutých.
 - Ceny len s kartou („len s Clubcard“…) majú štítok priamo pri cene.

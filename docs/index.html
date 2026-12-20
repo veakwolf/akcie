@@ -133,37 +133,16 @@ main { padding: 4px 16px calc(env(safe-area-inset-bottom) + var(--tabs-h) + 24px
 .ph { width: 48px; height: 48px; border-radius: 10px; background: var(--card); color: var(--muted); overflow: hidden; display: grid; place-items: center; font-weight: 800; }
 .ph img { width: 100%; height: 100%; object-fit: contain; background: #fff; }
 .prices { text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 1px; max-width: 124px; }
-.word { font-weight: 800; font-size: 16px; line-height: 1.25; }
 .name { font-weight: 700; font-size: 15px; line-height: 1.25; overflow-wrap: anywhere; }
 .deal .name { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.deal .word + .name { font-weight: 500; font-size: 13px; color: var(--muted); -webkit-line-clamp: 1; }
 .deal .store { font-size: 11px; }
 .deal .meta, .deal .note { font-size: 12px; }
 .deal .price { font-size: 20px; }
 .end { color: var(--soon-ink); font-weight: 700; white-space: nowrap; }
 .end.good { color: var(--good); }
-.offers { border-left: 2px solid var(--line); padding-left: 10px; margin: 0 0 10px 10px; }
 .more { height: 1px; }
 
-/* Čo kúpiť: the answer first */
-header.flow { position: relative; }
 #validity { min-height: 36px; } #stores { min-height: 37px; }  /* room for the dates and stores, so nothing jumps when the deals arrive */
-.verdict { background: var(--card); border-radius: 18px; padding: 14px 16px; margin: 8px 0 4px; }
-.verdict .big { font: 800 24px/1.2 var(--display); letter-spacing: -0.02em; margin: 2px 0; }
-.verdict > .btn { float: right; }
-.verdict > details > :nth-child(2) { clear: both; }
-.verdict .cmp { padding: 9px 0; border-top: 1px solid var(--line); font-size: 14px; }
-.verdict .cmp > div:first-child { display: flex; justify-content: space-between; gap: 10px; }
-.verdict summary { display: inline-block; cursor: pointer; font-weight: 600; font-size: 14px; padding: 10px 0; list-style: none; color: var(--chip-ink); }
-.verdict summary::-webkit-details-marker { display: none; }
-.verdict summary::after { content: " ▾"; color: var(--muted); }
-.homechips .chip, .pick .chip { min-height: 40px; }
-.pick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 10px 0 18px; }  /* fixed columns: chips don't rewrap when the web font arrives */
-.pick .chip { height: 44px; padding: 0 6px; overflow: hidden; white-space: normal; line-height: 1.15; overflow-wrap: anywhere; }
-.pick .chip[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
-.pickfoot { display: flex; position: sticky; bottom: calc(var(--tabs-h) + env(safe-area-inset-bottom)); background: var(--bg); padding: 10px 0; }
-.pickfoot .btn { flex: 1; min-height: 46px; }
-.pickfoot .btn:disabled { opacity: .4; }
 .note { font-size: 13px; color: var(--warn); }
 .catx { color: var(--catx); font-weight: 600; }
 .price { font: 800 26px/1 var(--display); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
@@ -330,8 +309,8 @@ nav .badge { display: inline-block; min-width: 18px; padding: 0 5px; border-radi
 <section id="ssheet" class="sheet" role="dialog" aria-modal="true" aria-label="Nastavenia" hidden></section>
 <nav>
   <button data-tab="deals" aria-current="page">Všetky akcie</button>
-  <button data-tab="home">Čo kúpiť</button>
   <button data-tab="list">Nákup<span id="listBadge"></span></button>
+  <button data-tab="watch">Sledované</button>
 </nav>
 <script>
 const CHECK = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`;
@@ -358,9 +337,7 @@ const state = {
   shopMode: load("akcie.shopMode", false),    // "Režim v obchode" on the Nákup tab
   theme: load("akcie.theme", "auto"),
   cards: load("akcie.cards", true),           // loyalty cards: count their prices
-  picking: false, ends: "", openItems: new Set(),  // Čo kúpiť: choosing items / "today" or "tomorrow" / items showing all offers
 };
-let bought = load("akcie.bought", {});        // product word -> how many times it was ticked off
 const EMP_DISCOUNT = 0.15;
 // Employee card: 15 % on top of the best card price (Clubcard/coupon price if the deal has one).
 const empPrice = d => d.store === "Tesco" && state.emp
@@ -517,26 +494,6 @@ function offersOf(term, deals) {
   const best = offers[0], need = byPack ? 1 : rule.need ?? (best?.per ? Math.round(payPrice(best.d) / best.per * 1000) / 1000 : null);
   return { term, label: rule.label, staple: rule.staple, basis: byPack ? null : basis, need, offers };
 }
-/** Every store: what it has from the list and what the same amounts cost. Most items first, then the lower price. */
-function compareStores(groups, stores) {
-  const rows = stores.map(store => {
-    const picks = groups.map(g => { const o = g.offers.find(o => o.d.store === store && o.per != null);
-      return o && g.need ? { g, o, cost: o.per * g.need } : null; });
-    const got = picks.filter(Boolean);
-    return { store, picks, got, missing: groups.filter((g, i) => !picks[i]), total: got.reduce((s, p) => s + p.cost, 0) };
-  }).sort((a, b) => b.got.length - a.got.length || a.total - b.total);
-  const win = rows[0];
-  // Fair comparison of an incomplete store: the same items in the winning store.
-  for (const r of rows) { const both = r.picks.map((p, i) => p && win.picks[i] ? [p.cost, win.picks[i].cost] : null).filter(Boolean);
-    r.common = both.length; r.here = both.reduce((s, x) => s + x[0], 0); r.inWinner = both.reduce((s, x) => s + x[1], 0); }
-  // Is a second stop worth it?
-  let second = null;
-  for (const r of rows.slice(1)) { const save = win.picks.reduce((s, p, i) => s + (r.picks[i] && p ? Math.max(0, p.cost - r.picks[i].cost) : 0), 0);
-    const adds = r.picks.filter((p, i) => p && !win.picks[i]).length;
-    if (!second || adds > second.adds || (adds === second.adds && save > second.save)) second = { store: r.store, save, adds }; }
-  return { rows, win, second };
-}
-
 // Price history (from docs/history.json via merge.py): how this price compares to earlier flyers.
 const histTag = d => {
   const h = d.hist; if (!h) return null;
@@ -693,7 +650,6 @@ async function init() {
 
 function filtered(useQuery = true) {
   const q = useQuery ? searchTerms(state.q) : [];
-  if (state.tab === "home") return state.data.deals.filter(d => usable(d) && q.every(alts => alts.some(a => searchText(d).includes(a)))).sort((a, b) => (b.discount ?? -1) - (a.discount ?? -1));
   let list = state.data.deals.filter(d => shown(d) &&
     (state.week === "next" ? isNext(d) : !isNext(d)) &&
     (!state.quick.has("watched") || isWatched(d)) &&
@@ -717,19 +673,17 @@ function filtered(useQuery = true) {
 const usable = d => shown(d) && !expired(d) && !isNext(d) && (state.cards || !cardOnly(d).tag || d.club_price != null);
 const perText = (d, basis) => { const p = basis && perUnit(d, basis); return p ? `${eur(p)} / ${basis}` : unitText(d); };
 const offersWord = n => `${n} ${n === 1 ? "ponuka" : n < 5 ? "ponuky" : "ponúk"}`;
-/** One offer. word = the household's own word above the name, open = item whose other offers the row unfolds. */
-function dealCard(d, { store = true, word = "", basis = null, open = null, more = 0, best = false } = {}) {
+function dealCard(d, { store = true, basis = null, best = false } = {}) {
   const inList = L().some(i => i.key === keyOf(d)), ct = cardOnly(d), p = payPrice(d), end = endsTag(d), per = perText(d, basis);
   const club = d.club_price != null && d.club_price < d.price ? STORE_CLUB[d.store] || "karta" : "";
   const card = empPrice(d) != null ? "so zam. kartou" : ct.tag || (!club ? "" : p < d.price ? "s " + club : `${club} ${eur(d.club_price)}`);
   const [ff, ft] = flyerRange(d);
   const differs = !end && ((d.valid_from && d.valid_from !== ff) || (d.valid_to && d.valid_to !== ft));
   const meta = [d.brand && !plain(d.name).includes(plain(d.brand)) ? d.brand : "", d.unit, differs ? `len ${fmtRange(d.valid_from || ff, d.valid_to || ft)}` : "", expired(d) ? "skončila" : ""].filter(Boolean).map(esc).join(" · ");
-  const extra = (end ? ` <span class="end">${end}</span>` : "") + (best ? ` <span class="end good">najlacnejšie</span>` : "")
-    + (more ? ` <span class="end good">${state.openItems.has(open) ? "skryť ponuky" : "+" + offersWord(more)}</span>` : "");
-  return `<article class="deal ${state.tab === "deals" && isWatched(d) ? "watched" : ""} ${expired(d) ? "expired" : ""}" data-idx="${d._i}"${open ? ` data-open="${esc(open)}"` : ""}>
+  const extra = (end ? ` <span class="end">${end}</span>` : "") + (best ? ` <span class="end good">najlacnejšie</span>` : "");
+  return `<article class="deal ${state.tab !== "watch" && isWatched(d) ? "watched" : ""} ${expired(d) ? "expired" : ""}" data-idx="${d._i}">
     <div class="ph">${photoHtml(d)}</div>
-    <div>${word ? `<div class="word">${esc(word)}</div>` : ""}<div class="name">${esc(d.name)}</div>
+    <div><div class="name">${esc(d.name)}</div>
       <div class="meta">${store ? `<span class="store ${esc(d.store)}">${esc(d.store)}</span> ` : ""}${meta}${extra}</div>
       ${ct.rest ? `<div class="note">${esc(ct.rest)}</div>` : ""}</div>
     <div class="prices"><div class="price ${empPrice(d) != null ? "emp" : ""}">${eur(p)}</div>
@@ -766,68 +720,19 @@ function notices() {
   return out.join("");
 }
 
-// ---------- Čo kúpiť: our items, each with its best offer, and the store that is cheapest for all of them
-const ownWords = () => [...state.mine, ...(sync.code ? state.shared : [])].filter(i => !i.done && !i.price).map(i => i.name);
-const wordKey = w => { const r = ruleOf(w); return r.staple && plain(r.label) === plain(w) ? r.label : plain(w); };
-const homeItems = () => [...new Map([...state.watch, ...ownWords()].reverse().map(w => [wordKey(w), w])).values()].reverse();
-// Words from the lists and from what was ticked off before, most often bought first.
-const wordOf = i => { if (!i.price) return i.name; const d = dealOfItem(i) || { name: i.name, category: i.cat }; return STAPLES.find(s => ruleOf(s.label).test(d))?.label; };
-function suggestions(have) {
-  const keys = new Set(have.map(wordKey)), n = { ...bought };
-  [...state.mine, ...state.shared].forEach(i => { const w = wordOf(i); if (w) n[w] = (n[w] || 0) + 1; });
-  return Object.keys(n).filter(w => !keys.has(wordKey(w))).sort((a, b) => n[b] - n[a]).slice(0, 6);
-}
-const storesOn = () => Object.keys(state.data.stores || {}).filter(s => !state.hidden.has(s));
-const things = n => `${n} ${n === 1 ? "vec" : n > 1 && n < 5 ? "veci" : "vecí"}`;
-const amount = g => g.basis === "ks" ? `${g.need} ks` : g.basis === "pranie" ? `${g.need} praní` : !g.basis ? "1 balenie"
-  : g.need < 1 ? `${Math.round(g.need * 1000)} ${g.basis === "kg" ? "g" : "ml"}` : `${String(g.need).replace(".", ",")} ${g.basis}`;
-
-function verdict(groups, total) {
-  const have = groups.filter(g => g.offers.length), stores = storesOn();
-  if (!have.length || !stores.length) return "";
-  const { rows, win, second } = compareStores(have, stores), names = gs => gs.map(g => esc(g.term)).join(", ");
-  const tip = second?.adds ? `${things(second.adds)} navyše ${inStore(second.store)}` : second?.save > 0.5 ? `so zastávkou aj ${inStore(second.store)} ušetríš ešte ${eur(second.save)}` : "";
-  const packs = win.got.reduce((s, p) => s + payPrice(p.o.d) * minQty(p.o.d), 0);  // what the till will say
-  const allIn = win.got.every(p => L().some(i => i.key === keyOf(p.o.d)));
-  return `<section class="verdict" id="verdict"><div class="meta">${win.got.length === total ? "Celý zoznam kúpiš najlacnejšie" : "Najviac vecí v akcii je"}</div>
-    <div class="big">${esc(inStore(win.store))} za ${eur(win.total)}</div>
-    <div class="meta">${win.got.length} z ${things(total)}${win.missing.length ? ` · bez: ${names(win.missing)}` : ""}${tip ? ` · ${tip}` : ""}<br>prepočet na bežné množstvá, celé balenia ${eur(packs)}</div>
-    <button class="btn ${allIn ? "on" : "primary"}" data-fill="${esc(win.store)}">${allIn ? "Všetko je v nákupe" : `Dať ${things(win.got.length)} do nákupu`}</button>
-    <details data-cmp ${state.cmpOpen ? "open" : ""}><summary>Porovnať obchody</summary>
-      ${rows.map(r => `<div class="cmp" data-cmpstore="${esc(r.store)}"><div><span><b class="sname ${esc(r.store)}">${esc(r.store)}</b> ${r.got.length} z ${total}</span><b>${r.got.length ? eur(r.total) : "–"}</b></div>
-        ${r.missing.length && r.got.length ? `<div class="meta">Nemá v akcii: ${names(r.missing)}</div>` : ""}
-        ${r !== win && r.common && r.common < win.got.length ? `<div class="meta">Rovnaké ${things(r.common)} ${esc(inStore(win.store))}: ${eur(r.inWinner)}</div>` : ""}</div>`).join("")}
-      <p class="meta">Počíta sa s bežným množstvom (${have.map(g => `${esc(g.term)} ${amount(g)}`).join(", ")})${state.cards ? " a s cenami na karty obchodov" : ""}.</p></details></section>`;
-}
-function renderPick() {
-  const own = state.watch.filter(w => !STAPLES.some(s => plain(s.label) === plain(w)));
-  const on = w => state.watch.some(x => plain(x) === plain(w)), n = state.watch.length;
-  $("#view").innerHTML = notices() + `<p class="meta">Ťukni na to, čo bežne kupujete. Appka potom sama ukáže, kde je to tento týždeň najlacnejšie.</p>
-    <div class="pick">${[...own, ...STAPLES.map(s => s.label)].map(w => `<button class="chip" data-item="${esc(w)}" aria-pressed="${on(w)}">${esc(w)}</button>`).join("")}</div>
-    <form class="addrow" id="watchForm"><input id="watchText" placeholder="Niečo iné, napr. Pilsner" aria-label="Pridať vlastnú vec" autocomplete="off"><button class="btn">Pridať</button></form>
-    <div class="pickfoot"><button class="btn primary" data-finish="1" ${n || ownWords().length ? "" : "disabled"}>Hotovo${n ? ` (${n})` : ""}</button></div>`;
-}
-function renderHome() {
+// ---------- Sledované: our words and what of them is on offer
+function renderWatch() {
   if (state.q.trim()) return renderSearch();
-  const items = homeItems();
-  if (state.picking || !items.length) { state.picking = true; return renderPick(); }
-  const live = state.data.deals.filter(usable), groups = items.map(w => offersOf(w, live));
-  const ending = day => groups.map(g => ({ g, os: g.offers.filter(o => o.d.valid_to === day) })).filter(x => x.os.length);
-  const count = day => new Set(ending(day).flatMap(x => x.os.map(o => o.d))).size, nT = count(today), nM = count(tomorrow);
-  if ((state.ends === "today" && !nT) || (state.ends === "tomorrow" && !nM)) state.ends = "";
-  const chip = (k, label, n) => n ? `<button class="chip" data-ends="${k}" aria-pressed="${state.ends === k}">${label} · ${n}</button>` : "";
-  const chips = `<div class="row homechips">${chip("tomorrow", "Končí zajtra", nM)}${chip("today", "Končí dnes", nT)}<button class="chip" data-edit="1">Upraviť moje veci</button></div>`;
-  if (state.ends) { $("#view").innerHTML = notices() + chips + ending(state.ends === "today" ? today : tomorrow).map(({ g, os }) =>
-    `<div class="group">${esc(g.term)}</div>${os.map(o => dealCard(o.d, { basis: g.basis })).join("")}`).join(""); return; }
-  const none = groups.filter(g => !g.offers.length), next = state.data.deals.filter(d => shown(d) && isNext(d));
-  const soon = items.map(w => offersOf(w, next)).filter(g => g.offers.length), tips = suggestions(items);
-  $("#view").innerHTML = notices() + verdict(groups, items.length) + chips +
-    groups.filter(g => g.offers.length).map(g => { const n = g.offers.length - 1;
-      return dealCard(g.offers[0].d, { word: g.term, basis: g.basis, open: n ? g.term : null, more: n }) +
-        (n && state.openItems.has(g.term) ? `<div class="offers">${g.offers.map(x => dealCard(x.d, { basis: g.basis })).join("")}</div>` : ""); }).join("") +
-    (none.length ? `<p class="meta">Tento týždeň nie je v akcii: ${none.map(g => esc(g.term)).join(", ")}.</p>` : "") +
-    (tips.length ? `<div class="group">Kupujete aj</div><div class="row homechips">${tips.map(w => `<button class="chip" data-item="${esc(w)}">+ ${esc(w)}</button>`).join("")}</div>` : "") +
-    (soon.length ? `<div class="group">Budúci týždeň</div>${soon.map(g => dealCard(g.offers[0].d, { word: g.term, basis: g.basis })).join("")}` : "");
+  const matches = state.data.deals.filter(d => shown(d) && !expired(d) && !isNext(d) && isWatched(d));
+  const soon = state.data.deals.filter(d => shown(d) && isNext(d) && isWatched(d));
+  $("#view").innerHTML = notices() + `
+    <p class="meta">Napíš, čo bežne kupuješ. Keď je to v akcii, zvýrazní sa to v zozname akcií.</p>
+    <form class="addrow" id="watchForm"><input id="watchText" placeholder="napr. maslo, Pilsner, kuracie prsia" aria-label="Sledovať vec" autocomplete="off">
+      <button class="btn primary">Sledovať</button></form>
+    <div>${state.watch.map(w => `<span class="kw">${esc(w)}<button class="x" data-unwatch="${esc(w)}" aria-label="Prestať sledovať ${esc(w)}">×</button></span>`).join("")}</div>
+    <div class="group">Tento týždeň v akcii (${matches.length})</div>
+    ${inParts("watch", matches) || `<div class="empty">${state.watch.length ? "Nič zo sledovaného nie je teraz v akcii." : "Zatiaľ nič nesleduješ."}</div>`}
+    ${soon.length ? `<div class="group">Budúci týždeň (${soon.length})</div>${inParts("watch next", soon)}` : ""}`;
 }
 // Search: the product itself first, all stores together, cheapest per kg / l on top; then everything else containing the word.
 function renderSearch() {
@@ -1089,7 +994,7 @@ function listText() {
     `\n${g}\n` + items.map(i => `• ${qtyOf(i) > 1 ? qtyOf(i) + "× " : ""}${i.name}${i.unit ? ` (${i.unit})` : ""}${i.price ? ` – ${eur(itemPrice(i))}` : ""}`).join("\n")).join("\n");
 }
 
-const TAB_TITLE = { home: "Čo kúpiť", deals: "Akcie", list: "Nákup" };
+const TAB_TITLE = { deals: "Akcie", list: "Nákup", watch: "Sledované" };
 function updateBadge() {
   const open = state.mine.filter(i => !i.done).length + (sync.code ? state.shared.filter(i => !i.done).length : 0);
   $("#listBadge").innerHTML = open ? `<span class="badge">${open}</span>` : "";
@@ -1097,7 +1002,7 @@ function updateBadge() {
 function render() {
   const onDeals = state.tab === "deals", onList = state.tab === "list";
   moreSeen.disconnect(); parts.clear();
-  ({ home: renderHome, deals: renderDeals, list: renderList })[state.tab]();
+  ({ watch: renderWatch, deals: renderDeals, list: renderList })[state.tab]();
   document.querySelectorAll(".more").forEach(m => moreSeen.observe(m));
   if (!onList) $("#view").classList.remove("shopmode");
   $("#controls").style.display = onList ? "none" : "";
@@ -1105,7 +1010,7 @@ function render() {
   $("#filtersBtn").style.display = $("#stores").style.display = onDeals ? "" : "none";
   $("#weeks").style.display = onDeals && $("#weeks").childElementCount ? "" : "none";
   $("#title").textContent = TAB_TITLE[state.tab];
-  $("header").classList.toggle("small", !onDeals); $("header").classList.toggle("flow", state.tab === "home");
+  $("header").classList.toggle("small", !onDeals);
   updateBadge();
   const nf = state.quick.size + (state.cat ? 1 : 0);
   $("#fcount").hidden = !nf; $("#fcount").textContent = nf; $("#filtersBtn").classList.toggle("active", nf > 0);
@@ -1117,7 +1022,7 @@ function render() {
 let searchTimer;  // redraw once typing pauses, not on every letter
 $("#q").addEventListener("input", e => { clearTimeout(searchTimer); searchTimer = setTimeout(() => { state.q = e.target.value; drawn.clear(); render(); }, 150); });
 // ---------- Filtre (one button instead of three rows of chips)
-const QUICK = [["watched", "Moje veci"], ["big", "−30 % a viac"], ["food", "Potraviny"], ["drug", "Drogéria"], ["low", "Historicky najlacnejšie"]];
+const QUICK = [["watched", "Sledované"], ["big", "−30 % a viac"], ["food", "Potraviny"], ["drug", "Drogéria"], ["low", "Historicky najlacnejšie"]];
 const SORTS = [["disc", "Najväčšia zľava"], ["price", "Najnižšia cena"], ["unit", "Najlacnejšie za kg / l"], ["name", "Podľa názvu"]];
 function renderFilters() {
   const cats = CAT_ORDER.filter(c => state.data.deals.some(d => d.category === c));
@@ -1218,15 +1123,11 @@ $("#stores").addEventListener("click", e => {
 });
 document.querySelector("nav").addEventListener("click", e => {
   const t = e.target.closest("button")?.dataset.tab; if (!t) return;
-  if (t === state.tab && t === "home") { state.ends = ""; state.picking = false; }
   if (state.q) { state.q = ""; $("#q").value = ""; }
   state.tab = t; drawn.clear(); setCompact(false); render(); window.scrollTo(0, 0);
 });
 $("#view").addEventListener("click", e => {
   const card = e.target.closest(".deal");
-  if (card?.dataset.open && !e.target.closest("button, a")) {
-    const w = card.dataset.open; state.openItems.has(w) ? state.openItems.delete(w) : state.openItems.add(w); render(); return;
-  }
   if (card && !e.target.closest("button, a") && card.dataset.idx) { openSheet(state.data.deals[+card.dataset.idx]); return; }
 });
 $("#sheetBack").addEventListener("click", closeSheet);
@@ -1278,16 +1179,8 @@ function handleAction(target) {
       putInList(state.data.deals.find(d => keyOf(d) === t.dataset.add));
     }
     listChanged();
-  } else if (t.dataset.fill) {
-    const live = state.data.deals.filter(usable), groups = homeItems().map(w => offersOf(w, live)).filter(g => g.offers.length);
-    compareStores(groups, storesOn()).rows.find(r => r.store === t.dataset.fill).got.forEach(p => { if (!L().some(i => i.key === keyOf(p.o.d))) putInList(p.o.d); });
-    listChanged(); t.textContent = "Všetko je v nákupe"; t.className = "btn on";
-  } else if (t.dataset.item) {
-    const w = t.dataset.item, i = state.watch.findIndex(x => plain(x) === plain(w));
-    i >= 0 ? state.watch.splice(i, 1) : state.watch.push(w);
-    save("akcie.watch", state.watch); render();
-  } else if (t.dataset.finish || t.dataset.edit) { state.picking = !!t.dataset.edit; render(); window.scrollTo(0, 0);
-  } else if (t.dataset.ends) { state.ends = state.ends === t.dataset.ends ? "" : t.dataset.ends; render(); window.scrollTo(0, 0);
+  } else if (t.dataset.unwatch) {
+    state.watch = state.watch.filter(w => w !== t.dataset.unwatch); save("akcie.watch", state.watch); render();
   } else if (t.dataset.target) {
     state.target = t.dataset.target; save("akcie.target", state.target); render();
   } else if (t.dataset.watch) {
@@ -1328,7 +1221,6 @@ function handleAction(target) {
 }
 
 $("#view").addEventListener("toggle", e => {
-  if (e.target.dataset?.cmp !== undefined) { state.cmpOpen = e.target.open; return; }
   const s = e.target.dataset?.shop; if (!s) return;
   e.target.open ? closed.delete(s) : closed.add(s);
   save("akcie.closed", [...closed]);
@@ -1357,7 +1249,6 @@ new ResizeObserver(setHeaderHeight).observe($("header"));
 $("#view").addEventListener("change", e => {
   const k = e.target.dataset.done; if (!k) return;
   const i = L().find(i => i.key === k); i.done = e.target.checked; i.t = now();
-  const w = wordOf(i); if (w) { const n = (bought[w] || 0) + (i.done ? 1 : -1); if (n > 0) bought[w] = n; else delete bought[w]; save("akcie.bought", bought); }
   saveL(); render(); syncSoon();
 });
 $("#view").addEventListener("submit", e => {
