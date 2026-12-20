@@ -15,7 +15,7 @@ concurrency:
 jobs:
   fetch:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
 
@@ -32,6 +32,16 @@ jobs:
 
       - name: Download flyers and extract text
         run: python3 scripts/fetch.py
+
+      - name: Read the new pages with DeepSeek
+        id: ai
+        continue-on-error: true   # publish what is done; the last step reports the failure
+        env:
+          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+        run: python3 scripts/ai.py
+
+      - name: Build the app's data
+        run: python3 scripts/merge.py
 
       - name: Commit
         run: |
@@ -53,3 +63,7 @@ jobs:
           git config user.email "akcie-bot@users.noreply.github.com"
           git add -A && git commit -qm "Obrázky strán $(basename $WEEK)"
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" stranky
+
+      - name: Report pages that could not be read (GitHub e-mails the owner)
+        if: steps.ai.outcome == 'failure'
+        run: echo "Some pages were not processed, see the DeepSeek step" && exit 1

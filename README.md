@@ -4,10 +4,10 @@
 
 ## Čo appka vie
 
-- **Čo kúpiť** (úvodná obrazovka): pri každej z vašich vecí najlepšia ponuka,
+- **Čo kúpiť**: pri každej z vašich vecí najlepšia ponuka,
   obchod, kde celý zoznam vyjde najlacnejšie, porovnanie obchodov a čo končí
   dnes alebo zajtra. Veci sa vyberajú ťuknutím a sú uložené len v telefóne.
-- **Všetky akcie** podľa obchodu, vyhľadávanie (rozumie aj iným tvarom slov: „kurča“
+- **Všetky akcie** (úvodná obrazovka) podľa obchodu, vyhľadávanie (rozumie aj iným tvarom slov: „kurča“
   nájde „kuracie“), cena za kg/l, „najlacnejšie“, „končí zajtra“.
 - **Filtre** (rýchle filtre, kategória, zoradenie) sú pod tlačidlom vedľa
   vyhľadávania; číslo ukazuje, koľko je zapnutých.
@@ -34,7 +34,8 @@
 
 Appka je `docs/index.html` + `docs/sw.js` (GitHub Pages z priečinka `docs/`).
 Pred zmenou appky spusti testy: `cd tests`, `npm install`,
-`npx playwright install chromium`, `npm test`.
+`npx playwright install chromium`, `npm test`. Testy spracovania:
+`python tests/test_ai.py`.
 
 ## Odkiaľ sú dáta
 
@@ -53,8 +54,11 @@ Pred zmenou appky spusti testy: `cd tests`, `npm install`,
    - keď obchod neodpovie (Tesco občas vráti GitHubu 403), skúsi to ešte 2× a
      potom ponechá včerajšiu kópiu, ak ešte platí,
    - obrázky strán (Lidl) idú do vetvy `stranky`, ktorá sa zakaždým prepíše.
-2. **AI spracovanie** („spracuj akcie“) robí Claude na PC: v aplikácii Claude
-   napíš „spracuj akcie“ (alebo to spustí jej naplánovaná úloha). Z textu
+2. **AI spracovanie** („spracuj akcie“) robí hneď po stiahnutí ten istý GitHub
+   Action cez DeepSeek API (`scripts/ai.py`), PC nemusí byť zapnuté. Kľúč je v
+   GitHub secrets ako `DEEPSEEK_API_KEY`. Číta len nové strany; čo sa nepodarí,
+   skúsi pri ďalšom spustení. Záloha: v aplikácii Claude napíš „spracuj akcie“.
+   Z textu a obrázkov
    letákov vytiahne akcie do `ai.jsonl` podľa [`AGENTS.md`](AGENTS.md) a
    [`SPRACOVANIE.md`](SPRACOVANIE.md). Berie sa len spotrebný tovar
    (potraviny, nápoje, drogéria, čistiace prostriedky).
@@ -76,6 +80,9 @@ Kým AI spracovanie neprebehne, appka ukazuje len základný zoznam z pravidiel
   Pri slabej zhode sa fotka nedá.
 
 ## Keď niečo nefunguje
+
+- GitHub pošle e-mail, keď sa niektoré strany nepodarilo prečítať (napr. prázdny
+  kredit DeepSeek). Dôvod je v kroku „Read the new pages with DeepSeek“.
 
 - **GitHub → Actions → Stiahnuť letáky → Run workflow** spustí sťahovanie ručne.
 - Chyby jednotlivých obchodov sú v `weeks/<dátum>/status.json`. Ak obchod zmení

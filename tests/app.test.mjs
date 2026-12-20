@@ -25,7 +25,7 @@ const serve = () => new Promise(ok => { const s = http.createServer((q, r) => { 
   r.writeHead(body == null ? 404 : 200, { "Content-Type": mime[path.extname(p)] || "text/plain" }); r.end(body); }).listen(0, "127.0.0.1", () => ok(s)); });
 
 const browser = await chromium.launch(), server = await serve(), tests = {};
-async function open({ storage = {}, data, now = NOW, rpc, sw = "block", srv = server, ready = "#view *", hash = "", status } = {}) {
+async function open({ storage = {}, data, now = NOW, rpc, sw = "block", srv = server, ready = "#view *", tab: start = "home", hash = "", status } = {}) {
   const ctx = await browser.newContext({ viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true, serviceWorkers: sw, locale: "sk-SK", timezoneId: "Europe/Bratislava" }), page = await ctx.newPage();
   page.errors = []; page.on("pageerror", e => page.errors.push(e.message));
   if (sw === "block") await ctx.route(u => u.hostname !== "127.0.0.1", r => rpc && r.request().url().includes("/rpc/") ? rpc(r) : r.abort());
@@ -33,7 +33,7 @@ async function open({ storage = {}, data, now = NOW, rpc, sw = "block", srv = se
   if (data) await ctx.route("**/deals.json", r => r.fulfill({ json: data }));
   await page.clock.setFixedTime(new Date(now));
   await ctx.addInitScript(s => { if (sessionStorage.seeded) return; sessionStorage.seeded = 1; for (const k in s) localStorage.setItem(k, JSON.stringify(s[k])); }, storage);
-  await page.goto(`http://127.0.0.1:${srv.address().port}/${hash}`); await page.locator(ready).first().waitFor();
+  await page.goto(`http://127.0.0.1:${srv.address().port}/${hash}`); if (start) { await page.locator("#view *").first().waitFor(); await page.tap(`nav [data-tab="${start}"]`); } await page.locator(ready).first().waitFor();
   return { ctx, page, get: k => page.evaluate(k => JSON.parse(localStorage.getItem(k)), k), names: () => page.locator(".deal").evaluateAll(a => a.map(c => c.querySelector(".store")?.textContent + " " + c.querySelector(".name").textContent)) };
 }
 const tab = (page, t) => page.tap(`nav [data-tab="${t}"]`);
@@ -60,6 +60,10 @@ tests["just after midnight 'tomorrow' is the phone's tomorrow"] = async () => {
   const { page, names } = await open({ storage: { "akcie.watch": WATCH }, now: "2026-12-19T00:20:00+01:00" }); await page.tap('[data-ends="tomorrow"]');
   assert.deepEqual(await names(), ["Lidl Tatranské maslo", "Tesco Banány"]); return page;
 };
+tests["the app opens on Všetky akcie with every store"] = async () => {
+  const { page } = await open({ tab: null, ready: ".deal", storage: { "akcie.watch": WATCH } }); assert.equal(await page.locator("nav [aria-current]").innerText(), "Všetky akcie");
+  assert.equal(await page.locator("[data-shop]").count(), 4); assert.ok(await page.locator("#filtersBtn").isVisible()); return page;
+};
 tests["first start: pick items by tapping, then the answer"] = async () => {
   const { page, get } = await open({ ready: ".pick" }); for (const w of WATCH) await page.tap(`[data-item="${w}"]`);
   await page.fill("#watchText", "Keks"); await page.press("#watchText", "Enter"); await page.tap("[data-finish]");
@@ -68,9 +72,9 @@ tests["first start: pick items by tapping, then the answer"] = async () => {
 tests["offline: the app and the last deals open without a network"] = async () => {
   const srv = await serve(), { page, ctx } = await open({ sw: "allow", srv, storage: { "akcie.watch": WATCH } });
   await page.evaluate(() => navigator.serviceWorker.ready); await page.waitForFunction(async () => !!(await caches.match("deals.json")) && !!(await caches.match("./")));
-  srv.closeAllConnections(); await new Promise(ok => srv.close(ok)); await ctx.setOffline(true); await page.reload(); await page.locator("#verdict").waitFor();
+  srv.closeAllConnections(); await new Promise(ok => srv.close(ok)); await ctx.setOffline(true); await page.reload(); await tab(page, "home"); await page.locator("#verdict").waitFor();
   assert.match(await page.locator("#view").innerText(), /Si offline/); assert.equal(await page.locator("#verdict .big").innerText(), "v Lidli za 3,15 €");
-  await page.locator(".deal .addbtn").first().tap(); await page.reload(); await page.locator("#verdict").waitFor(); assert.match(await page.locator("#listBadge").innerText(), /1/); return page;
+  await page.locator(".deal .addbtn").first().tap(); await page.reload(); await tab(page, "home"); await page.locator("#verdict").waitFor(); assert.match(await page.locator("#listBadge").innerText(), /1/); return page;
 };
 const OLD_ITEM = { key: "Tesco|Maslo|1.5", name: "Maslo", store: "Tesco", price: 1.5, old_price: null, unit: "250 g", qty: 2, min: 1, cat: M, done: false, t: 1 };
 tests["data saved by the previous version keeps working"] = async () => {

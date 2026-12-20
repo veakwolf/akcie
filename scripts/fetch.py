@@ -140,7 +140,7 @@ FINDERS = {"tesco": find_tesco, "billa": find_billa, "lidl": find_lidl, "kauflan
 # (folder, store, upcoming): current flyers plus next week's Tesco and Billa when already published.
 TARGETS = [("tesco", "tesco", False), ("billa", "billa", False), ("lidl", "lidl", False),
            ("tesco_next", "tesco", True), ("billa_next", "billa", True)]
-IMAGE_STORES = {"lidl"}
+IMAGE_STORES = {"lidl"}  # text order doesn't match the price boxes: never process these pages without the image
 NAMES = {"tesco": "Tesco", "billa": "Billa", "lidl": "Lidl", "kaufland": "Kaufland", "biedronka": "Biedronka"}
 
 # ---------------------------------------------------------------- Biedronka
@@ -337,9 +337,11 @@ def earlier_copies(store, info, week_dir):
 
 
 def render_images(pdf, out, kept):
+    """Page images for the AI step, only of pages it hasn't processed yet. Small prices need about 1500 px."""
+    todo = set(kept) - set(saved_ai(out)[1])
     (out / "img").mkdir(exist_ok=True)
-    for p in kept:
-        subprocess.run(["pdftoppm", "-f", str(p), "-l", str(p), "-r", "60", "-jpeg", "-jpegopt", "quality=70",
+    for p in sorted(todo):
+        subprocess.run(["pdftoppm", "-f", str(p), "-l", str(p), "-scale-to", "1500", "-jpeg", "-jpegopt", "quality=80",
                         "-singlefile", str(pdf), str(out / "img" / f"p{p:03d}")], capture_output=True)
 
 
@@ -398,8 +400,7 @@ def extract(store, pdf, info, week_dir, folder=None):
         (out / "ai.jsonl").write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
         (out / "ai_pages.txt").write_text(" ".join(map(str, done)) + "\n", encoding="utf-8")
         print(f"{out.name}: kept {len(rows)} AI deals from {len(done)}/{len(kept)} unchanged pages")
-    if store in IMAGE_STORES:  # layout where text order doesn't match the price boxes
-        render_images(pdf, out, kept)
+    render_images(pdf, out, kept)
     meta = dict(store=NAMES[store], **info, pages_total=page_count(pdf), pages_kept=kept,
                 images=store in IMAGE_STORES)
     (out / "meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=1), encoding="utf-8")
@@ -426,7 +427,7 @@ def refresh(store, info, week_dir, folder, tmp):
         meta = extract(store, pdf, info, week_dir, folder)
         todo = sorted(set(meta["pages_kept"]) - set(saved_ai(out)[1]))
         print(f"{folder}: the flyer changed behind the same URL, extracted again; pages to process: {todo}")
-    elif store in IMAGE_STORES:  # images are not in git, so render them again
+    else:  # images are not in git, so render them again
         render_images(pdf, out, meta["pages_kept"])
     return meta
 
