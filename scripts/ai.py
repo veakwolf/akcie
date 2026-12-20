@@ -144,7 +144,7 @@ def page_deals(key, systems, meta, folder, p, usage):
     txt, img = folder / "pages" / f"p{p:03d}.txt", pathlib.Path(os.environ.get("AI_IMAGES", folder.parent)) / folder.name / "img" / f"p{p:03d}.jpg"
     text = txt.read_text(encoding="utf-8") if txt.exists() else ""
     image = img.read_bytes() if img.exists() else None
-    if not image and (meta.get("images") or meta.get("image_only")):  # the text alone isn't enough for this store
+    if not image:  # e.g. the store refused the download; from the text alone prices end up at the wrong products
         raise RuntimeError("the page image is missing")
     head = f"Store: {meta['store']}. Flyer valid {meta.get('valid_from')} to {meta.get('valid_to')}. Page {p}.\n"
     if image and text:

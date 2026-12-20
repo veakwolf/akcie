@@ -140,7 +140,7 @@ FINDERS = {"tesco": find_tesco, "billa": find_billa, "lidl": find_lidl, "kauflan
 # (folder, store, upcoming): current flyers plus next week's Tesco and Billa when already published.
 TARGETS = [("tesco", "tesco", False), ("billa", "billa", False), ("lidl", "lidl", False),
            ("tesco_next", "tesco", True), ("billa_next", "billa", True)]
-IMAGE_STORES = {"lidl"}  # text order doesn't match the price boxes: never process these pages without the image
+IMAGE_STORES = {"lidl"}  # text order doesn't match the price boxes (also tells Claude to use the images)
 NAMES = {"tesco": "Tesco", "billa": "Billa", "lidl": "Lidl", "kaufland": "Kaufland", "biedronka": "Biedronka"}
 
 # ---------------------------------------------------------------- Biedronka

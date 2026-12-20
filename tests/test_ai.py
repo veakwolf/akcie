@@ -54,8 +54,9 @@ code, rows, done = run({1: ai.Fatal("balance"), 2: ai.Fatal("balance")})
 assert (code, rows, done) == (1, [], []), "an empty balance changes nothing"
 code, rows, done = run({2: [row()]}, done="1\n")
 assert (code, [r["page"] for r in rows], done) == (0, [2], [1, 2]), "finished pages are not read again"
-code, rows, done = run({1: [row()], 2: [row()]}, store="Lidl", image=False)
-assert (code, rows, done) == (1, [], []), "Lidl is never read without the page image"
+for store in ("Lidl", "Billa", "Tesco"):
+    code, rows, done = run({1: [row()], 2: [row()]}, store=store, image=False)
+    assert (code, rows, done) == (1, [], []), f"{store} is never read without the page image"
 bananas = dict(row(name="Banány", unit="1 kg"), crossed=1.99, everyone=0.99, plus=0.79)
 for k in ("price", "old_price", "club_price"):
     del bananas[k]
