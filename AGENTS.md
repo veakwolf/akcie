@@ -1,4 +1,4 @@
-# Instructions for coding agents (Codex, Claude, …)
+# Instructions for coding agents (Claude, …)
 
 This repo powers the "Akcie Trnava" app (https://veakwolf.github.io/akcie/).
 

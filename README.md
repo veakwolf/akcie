@@ -53,8 +53,8 @@ Pred zmenou appky spusti testy: `cd tests`, `npm install`,
    - keď obchod neodpovie (Tesco občas vráti GitHubu 403), skúsi to ešte 2× a
      potom ponechá včerajšiu kópiu, ak ešte platí,
    - obrázky strán (Lidl) idú do vetvy `stranky`, ktorá sa zakaždým prepíše.
-2. **AI spracovanie** („spracuj akcie“) robí Codex lokalne – naplánované
-   úlohy v pondelok a stredu o 18:00 (`scripts/codex-weekly.ps1`). Z textu
+2. **AI spracovanie** („spracuj akcie“) robí Claude na PC: v aplikácii Claude
+   napíš „spracuj akcie“ (alebo to spustí jej naplánovaná úloha). Z textu
    letákov vytiahne akcie do `ai.jsonl` podľa [`AGENTS.md`](AGENTS.md) a
    [`SPRACOVANIE.md`](SPRACOVANIE.md). Berie sa len spotrebný tovar
    (potraviny, nápoje, drogéria, čistiace prostriedky).
@@ -81,7 +81,6 @@ Kým AI spracovanie neprebehne, appka ukazuje len základný zoznam z pravidiel
 - Chyby jednotlivých obchodov sú v `weeks/<dátum>/status.json`. Ak obchod zmení
   web, treba upraviť príslušnú funkciu `find_*` v `scripts/fetch.py`
   (Kaufland: `scripts/kaufland_web.py`).
-- Log Codexu je v `codex-weekly.log` na PC (necommituje sa).
 - `python3 scripts/merge.py` skontroluje a znova zloží `docs/deals.json`.
 
 ## Na neskôr
