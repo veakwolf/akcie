@@ -159,10 +159,12 @@ main { padding: 4px 16px calc(env(safe-area-inset-bottom) + var(--tabs-h) + 24px
 .tag.hist { background: var(--raised); color: var(--muted); }
 .tag.soon { background: var(--soon-bg); color: var(--soon-ink); }
 .cat { font-size: 11px; font-weight: 700; letter-spacing: .03em; color: var(--muted); background: var(--raised); border-radius: 6px; padding: 2px 7px; text-transform: none; }
-.addbtn { width: 40px; height: 40px; border-radius: 50%; border: 0; background: var(--raised); color: var(--ink);
+.btncol { display: flex; flex-direction: column; gap: 4px; }
+.addbtn, .eyebtn { width: 40px; height: 40px; border-radius: 50%; border: 0; background: var(--raised); color: var(--ink);
   font-size: 20px; font-weight: 600; line-height: 1; display: grid; place-items: center; }
 .addbtn.on { background: var(--accent); color: var(--on-accent); font-size: 16px; }
-.addbtn svg { pointer-events: none; }
+.eyebtn.on { background: var(--watch); color: var(--on-color); }
+.addbtn svg, .eyebtn svg { pointer-events: none; }
 
 /* Buttons */
 .actions { display: flex; gap: 8px; margin-top: 8px; }
@@ -314,6 +316,7 @@ nav .badge { display: inline-block; min-width: 18px; padding: 0 5px; border-radi
 </nav>
 <script>
 const CHECK = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`;
+const EYE = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>`;
 const STORE_CLUB = { Tesco: "Clubcard", Billa: "Bonus", Lidl: "Lidl Plus", Kaufland: "Kaufland Card", Biedronka: "Moja Biedronka" };
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -690,7 +693,10 @@ function dealCard(d, { store = true, basis = null, best = false } = {}) {
       ${per ? `<span class="unitp">${per}</span>` : ""}
       ${d.old_price > p ? `<div class="oldrow"><span class="old">${eur(d.old_price)}</span><span class="pct">−${Math.round((1 - p / d.old_price) * 100)} %</span></div>` : d.discount ? `<span class="pct">−${d.discount} %</span>` : ""}
       ${card ? `<span class="cardtag">${esc(card)}</span>` : ""}</div>
-    <button class="addbtn ${inList ? "on" : ""}" data-add="${esc(keyOf(d))}" aria-label="${inList ? "Odobrať z nákupu" : "Pridať do nákupu"}: ${esc(d.name)}">${inList ? CHECK : "+"}</button>
+    <div class="btncol">
+      <button class="eyebtn ${isWatched(d) ? "on" : ""}" data-watch="${d._i}" aria-label="${isWatched(d) ? "Prestať sledovať" : "Sledovať"}: ${esc(d.name)}">${EYE}</button>
+      <button class="addbtn ${inList ? "on" : ""}" data-add="${esc(keyOf(d))}" aria-label="${inList ? "Odobrať z nákupu" : "Pridať do nákupu"}: ${esc(d.name)}">${inList ? CHECK : "+"}</button>
+    </div>
   </article>`;
 }
 

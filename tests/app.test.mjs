@@ -115,6 +115,11 @@ tests["detail, filters and shop mode open; names from flyers are never run as co
   await page.locator("#sheetBack").waitFor({ state: "hidden" }); await page.locator(".deal .addbtn").tap(); await tab(page, "deals"); await page.tap("#filtersBtn"); await page.tap('[data-quick="watched"]'); await page.tap("#fDone"); assert.equal(await page.locator(".deal").count(), 1);
   await page.locator("#sheetBack").waitFor({ state: "hidden" }); await tab(page, "list"); await page.tap("#shopModeOn"); assert.match(await page.locator("#view").innerText(), /V košíku 0 \/ 1/); assert.equal(await page.evaluate(() => window.hacked), undefined); return page;
 };
+tests["eye button on a deal watches and unwatches it"] = async () => {
+  const { page, get } = await open(); const eye = page.locator('[data-shop="Tesco"] .deal', { hasText: "Banány" }).locator(".eyebtn");
+  page.once("dialog", d => d.accept("banány")); await eye.tap(); assert.deepEqual(await get("akcie.watch"), ["banány"]); assert.match(await eye.getAttribute("class"), /on/);
+  await eye.tap(); assert.deepEqual(await get("akcie.watch"), []); return page;
+};
 tests["no emojis"] = async () => { assert.doesNotMatch(fs.readFileSync(path.join(DOCS, "index.html"), "utf8"), /\p{Extended_Pictographic}/u); };
 
 const only = process.argv[2], jobs = Object.entries(tests).filter(([n]) => !only || n.includes(only)); let failed = 0;
