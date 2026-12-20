@@ -4,13 +4,18 @@
 
 ## Čo appka vie
 
-- Akcie podľa obchodu, vyhľadávanie (rozumie aj iným tvarom slov: „kurča“
+- **Čo kúpiť** (úvodná obrazovka): pri každej z vašich vecí najlepšia ponuka,
+  obchod, kde celý zoznam vyjde najlacnejšie, porovnanie obchodov a čo končí
+  dnes alebo zajtra. Veci sa vyberajú ťuknutím a sú uložené len v telefóne.
+- **Všetky akcie** podľa obchodu, vyhľadávanie (rozumie aj iným tvarom slov: „kurča“
   nájde „kuracie“), cena za kg/l, „najlacnejšie“, „končí zajtra“.
 - **Filtre** (rýchle filtre, kategória, zoradenie) sú pod tlačidlom vedľa
   vyhľadávania; číslo ukazuje, koľko je zapnutých.
 - Ceny len s kartou („len s Clubcard“…) majú štítok priamo pri cene.
+- Ak leták obchodu ešte nie je spracovaný, appka ho menuje.
 - Detail akcie má **graf ceny** z predošlých letákov.
-- **Nastavenia** (ozubené koliesko): zamestnanecká karta Tesco, obchody, kam
+- **Nastavenia** (ozubené koliesko): zamestnanecká karta Tesco, či počítať
+  s cenami na karty obchodov, obchody, kam
   chodíš (ostatné sa skryjú), tmavý / svetlý vzhľad.
 - **Režim v obchode** v Nákupe: väčšie riadky, poradie podľa uličiek,
   odškrtnuté idú do „V košíku“ a displej nezhasne.
@@ -20,7 +25,6 @@
 - **Spoločný zoznam** – zdieľaný cez Supabase, pripája sa kódom alebo
   pozvánkou. Schéma databázy je v [`db/schema.sql`](db/schema.sql). Zdieľa sa
   len nákupný zoznam.
-- **Sledované** produkty – osobné, uložené v telefóne (nesynchronizujú sa).
 - Akcie „pri kúpe od 2 ks“ sa do nákupu pridajú rovno s 2 ks; pri menšom počte
   appka upozorní a počíta bežnú cenu.
 - Skončené akcie sú skryté (tlačidlo „Zobraziť skončené“ pod obchodom).
@@ -29,6 +33,8 @@
   prejavia hneď.
 
 Appka je `docs/index.html` + `docs/sw.js` (GitHub Pages z priečinka `docs/`).
+Pred zmenou appky spusti testy: `cd tests`, `npm install`,
+`npx playwright install chromium`, `npm test`.
 
 ## Odkiaľ sú dáta
 
@@ -80,7 +86,7 @@ Kým AI spracovanie neprebehne, appka ukazuje len základný zoznam z pravidiel
 
 ## Na neskôr
 
-- Upozornenia na sledované produkty (týždenný e-mail alebo notifikácia).
+- Upozornenia na moje veci (týždenný e-mail alebo notifikácia).
 
 Údaje pochádzajú z verejne dostupných letákov a webov obchodov a sú len na
 osobné použitie.

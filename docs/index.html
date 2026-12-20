@@ -35,7 +35,7 @@ try { const t = JSON.parse(localStorage.getItem("akcie.theme")); if (t === "ligh
 /* Light theme: chosen in Nastavenia, or "Podľa telefónu" when the phone is in light mode */
 :root[data-theme="light"] {
   color-scheme: light;
-  --bg: #f4f5f7; --card: #ffffff; --raised: #e9ecef; --ink: #15181c; --muted: #646b75; --line: #dde1e6;
+  --bg: #f4f5f7; --card: #ffffff; --raised: #e9ecef; --ink: #15181c; --muted: #5d646e; --line: #dde1e6;
   --accent: #2fbf8f; --accent-soft: #dcf4ea; --on-accent: #062a1e; --sale: #0e8a63; --sale-soft: #dcf4ea; --good: #0e8a63; --warn: #b85f0c;
   --tesco: #e03c3c; --billa: #a87a00; --lidl: #2a67cf; --kaufland: #d9561a; --biedronka: #cf3567; --watch: #c99512; --watch-soft: #fbf0d3;
   --on-color: #ffffff; --chip-ink: #3a4048; --catx: #4f57cc; --club-ink: #3f49b8; --club-bg: #e6e8ff;
@@ -44,7 +44,7 @@ try { const t = JSON.parse(localStorage.getItem("akcie.theme")); if (t === "ligh
 @media (prefers-color-scheme: light) {
   :root:not([data-theme]) {
     color-scheme: light;
-    --bg: #f4f5f7; --card: #ffffff; --raised: #e9ecef; --ink: #15181c; --muted: #646b75; --line: #dde1e6;
+    --bg: #f4f5f7; --card: #ffffff; --raised: #e9ecef; --ink: #15181c; --muted: #5d646e; --line: #dde1e6;
     --accent: #2fbf8f; --accent-soft: #dcf4ea; --on-accent: #062a1e; --sale: #0e8a63; --sale-soft: #dcf4ea; --good: #0e8a63; --warn: #b85f0c;
     --tesco: #e03c3c; --billa: #a87a00; --lidl: #2a67cf; --kaufland: #d9561a; --biedronka: #cf3567; --watch: #c99512; --watch-soft: #fbf0d3;
     --on-color: #ffffff; --chip-ink: #3a4048; --catx: #4f57cc; --club-ink: #3f49b8; --club-bg: #e6e8ff;
@@ -125,18 +125,44 @@ main { padding: 4px 16px calc(env(safe-area-inset-bottom) + var(--tabs-h) + 24px
 .shop:not([open]) > summary::after { transform: rotate(-90deg); }
 .showexp { margin: 2px 0 10px; }
 
-/* Deal card */
-.deal { background: var(--card); border-radius: 20px; padding: 14px 12px 14px 16px; margin-bottom: 8px; cursor: pointer;
-  display: grid; grid-template-columns: 1fr auto 32px; gap: 2px 10px; align-items: center;
-  content-visibility: auto; contain-intrinsic-size: auto 120px; }  /* off-screen cards skip layout */
-.deal:active { transform: scale(.99); }
-.deal.watched { box-shadow: 0 0 0 1.5px var(--watch) inset; }
+/* Deal row */
+.deal { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto 40px; gap: 0 10px; align-items: center; padding: 8px 0; min-height: 64px;
+  border-bottom: 1px solid var(--line); cursor: pointer; content-visibility: auto; contain-intrinsic-size: auto 80px; }
+.deal.watched .ph { box-shadow: 0 0 0 2px var(--watch); }
 .deal.expired { opacity: .5; }
-.deal > * { grid-column: 1; }
-.deal > .prices { grid-column: 2; grid-row: 1 / span 3; align-self: start; text-align: right;
-  display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
-.deal > .btncol { grid-column: 3; grid-row: 1 / span 3; display: flex; flex-direction: column; gap: 4px; }
-.name { font-weight: 700; font-size: 16px; line-height: 1.3; overflow-wrap: anywhere; }
+.ph { width: 48px; height: 48px; border-radius: 10px; background: var(--card); color: var(--muted); overflow: hidden; display: grid; place-items: center; font-weight: 800; }
+.ph img { width: 100%; height: 100%; object-fit: contain; background: #fff; }
+.prices { text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 1px; max-width: 124px; }
+.word { font-weight: 800; font-size: 16px; line-height: 1.25; }
+.name { font-weight: 700; font-size: 15px; line-height: 1.25; overflow-wrap: anywhere; }
+.deal .name { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.deal .word + .name { font-weight: 500; font-size: 13px; color: var(--muted); -webkit-line-clamp: 1; }
+.deal .store { font-size: 11px; }
+.deal .meta, .deal .note { font-size: 12px; }
+.deal .price { font-size: 20px; }
+.end { color: var(--soon-ink); font-weight: 700; white-space: nowrap; }
+.end.good { color: var(--good); }
+.offers { border-left: 2px solid var(--line); padding-left: 10px; margin: 0 0 10px 10px; }
+.more { height: 1px; }
+
+/* Čo kúpiť: the answer first */
+header.flow { position: relative; }
+.verdict { background: var(--card); border-radius: 18px; padding: 14px 16px; margin: 8px 0 4px; }
+.verdict .big { font: 800 24px/1.2 var(--display); letter-spacing: -0.02em; margin: 2px 0; }
+.verdict > .btn { float: right; }
+.verdict > details > :nth-child(2) { clear: both; }
+.verdict .cmp { padding: 9px 0; border-top: 1px solid var(--line); font-size: 14px; }
+.verdict .cmp > div:first-child { display: flex; justify-content: space-between; gap: 10px; }
+.verdict summary { display: inline-block; cursor: pointer; font-weight: 600; font-size: 14px; padding: 10px 0; list-style: none; color: var(--chip-ink); }
+.verdict summary::-webkit-details-marker { display: none; }
+.verdict summary::after { content: " ▾"; color: var(--muted); }
+.homechips .chip, .pick .chip { min-height: 40px; }
+.pick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 10px 0 18px; }  /* fixed columns: chips don't rewrap when the web font arrives */
+.pick .chip { height: 44px; padding: 0 6px; overflow: hidden; white-space: normal; line-height: 1.15; overflow-wrap: anywhere; }
+.pick .chip[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+.pickfoot { display: flex; position: sticky; bottom: calc(var(--tabs-h) + env(safe-area-inset-bottom)); background: var(--bg); padding: 10px 0; }
+.pickfoot .btn { flex: 1; min-height: 46px; }
+.pickfoot .btn:disabled { opacity: .4; }
 .note { font-size: 13px; color: var(--warn); }
 .catx { color: var(--catx); font-weight: 600; }
 .price { font: 800 26px/1 var(--display); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
@@ -153,10 +179,9 @@ main { padding: 4px 16px calc(env(safe-area-inset-bottom) + var(--tabs-h) + 24px
 .tag.hist { background: var(--raised); color: var(--muted); }
 .tag.soon { background: var(--soon-bg); color: var(--soon-ink); }
 .cat { font-size: 11px; font-weight: 700; letter-spacing: .03em; color: var(--muted); background: var(--raised); border-radius: 6px; padding: 2px 7px; text-transform: none; }
-.addbtn { width: 32px; height: 32px; border-radius: 50%; border: 0; background: var(--raised); color: var(--ink);
+.addbtn { width: 40px; height: 40px; border-radius: 50%; border: 0; background: var(--raised); color: var(--ink);
   font-size: 20px; font-weight: 600; line-height: 1; display: grid; place-items: center; }
 .addbtn.on { background: var(--accent); color: var(--on-accent); font-size: 16px; }
-.addbtn.eye.on { background: var(--watch); color: var(--on-color); }
 .addbtn svg { pointer-events: none; }
 
 /* Buttons */
@@ -217,6 +242,7 @@ nav .badge { display: inline-block; min-width: 18px; padding: 0 5px; border-radi
   width: 32px; height: 32px; border-radius: 50%; font-size: 20px; line-height: 1; }
 .sheet .store { font-size: 13px; display: flex; gap: 8px; align-items: center; }
 .simg { display: block; width: 100%; max-height: 220px; object-fit: contain; background: #fff; border-radius: 16px; margin: 6px 0 10px; }
+.sfig { margin: 0; text-align: right; }
 .sname-big { font: 800 24px/1.2 var(--display); margin: 8px 40px 4px 0; letter-spacing: -0.01em; }
 .sprice { display: flex; align-items: baseline; gap: 10px; margin: 14px 0 6px; }
 .sprice .price { font-size: 34px; }
@@ -280,41 +306,42 @@ nav .badge { display: inline-block; min-width: 18px; padding: 0 5px; border-radi
 </style>
 </head>
 <body>
-<header>
+<header class="small flow">
   <div class="titlebar">
-    <h1 id="title">Akcie</h1>
+    <h1 id="title">Čo kúpiť</h1>
     <button class="iconbtn" id="settingsBtn" aria-label="Nastavenia"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
   </div>
-  <div class="sub" id="validity">Načítavam…</div>
+  <div class="sub" id="validity" style="display:none"></div>
   <div id="controls">
-    <div class="row seg" id="weeks"></div>
+    <div class="row seg" id="weeks" style="display:none"></div>
     <div class="searchrow">
       <input class="search" id="q" type="search" placeholder="Hľadať, napr. maslo, pivo" autocomplete="off">
-      <button class="chip filterbtn" id="filtersBtn" aria-haspopup="dialog">Filtre<span class="fcount" id="fcount" hidden></span></button>
+      <button class="chip filterbtn" id="filtersBtn" style="display:none" aria-haspopup="dialog">Filtre<span class="fcount" id="fcount" hidden></span></button>
     </div>
-    <div class="row" id="stores"></div>
+    <div class="row" id="stores" style="display:none"></div>
   </div>
 </header>
 <div class="minibar" id="minibar" aria-hidden="true"><b>Akcie</b><span>hľadať ↑</span></div>
-<main id="view"></main>
+<main id="view"><div class="empty">Načítavam…</div></main>
 <div id="sheetBack" class="sheet-back" hidden></div>
 <section id="sheet" class="sheet" role="dialog" aria-modal="true" aria-label="Detail akcie" hidden></section>
 <section id="fsheet" class="sheet" role="dialog" aria-modal="true" aria-label="Filtre" hidden></section>
 <section id="ssheet" class="sheet" role="dialog" aria-modal="true" aria-label="Nastavenia" hidden></section>
 <nav>
-  <button data-tab="deals" aria-current="page">Akcie</button>
+  <button data-tab="home" aria-current="page">Čo kúpiť</button>
+  <button data-tab="deals">Všetky akcie</button>
   <button data-tab="list">Nákup<span id="listBadge"></span></button>
-  <button data-tab="watch">Sledované<span id="watchBadge"></span></button>
 </nav>
 <script>
 const CHECK = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`;
-const EYE = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>`;
 const STORE_CLUB = { Tesco: "Clubcard", Billa: "Bonus", Lidl: "Lidl Plus", Kaufland: "Kaufland Card", Biedronka: "Moja Biedronka" };
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const norm = s => String(s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 const eur = n => n == null ? "" : n.toFixed(2).replace(".", ",") + " €";
-const today = new Date().toISOString().slice(0, 10);
+// The phone's own calendar day (toISOString alone is UTC: yesterday until 1:00 at night).
+const localDay = n => { const d = new Date(); d.setDate(d.getDate() + n); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
+const today = localDay(0);
 const fmtDate = s => { if (!s) return ""; const [y, m, d] = s.split("-"); return `${+d}.${+m}.`; };
 const fmtRange = (a, b) => !a ? "" : !b || a === b ? fmtDate(a) : `${fmtDate(a)}–${fmtDate(b)}`;
 
@@ -322,24 +349,28 @@ function load(key, fallback) { try { return JSON.parse(localStorage.getItem(key)
 function save(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch {} }
 
 const state = {
-  data: { deals: [], stores: {} }, tab: "deals",
+  data: { deals: [], stores: {} }, tab: "home",
   week: "now", quick: new Set(load("akcie.quick", [])), q: "", stores: new Set(load("akcie.stores", [])), cat: load("akcie.cat", ""), sort: load("akcie.sort", "disc"),
   shared: load("akcie.list", []), mine: load("akcie.mylist", []), target: load("akcie.target", "mine"), watch: load("akcie.watch", []), emp: load("akcie.emp", false),
   showEnded: new Set(),  // stores whose ended deals are shown (hidden by default)
   hidden: new Set(load("akcie.hidden", [])),  // stores switched off in Nastavenia
   shopMode: load("akcie.shopMode", false),    // "Režim v obchode" on the Nákup tab
   theme: load("akcie.theme", "auto"),
+  cards: load("akcie.cards", true),           // loyalty cards: count their prices
+  picking: false, ends: "", openItems: new Set(),  // Čo kúpiť: choosing items / "today" or "tomorrow" / items showing all offers
 };
+let bought = load("akcie.bought", {});        // product word -> how many times it was ticked off
 const EMP_DISCOUNT = 0.15;
 // Employee card: 15 % on top of the best card price (Clubcard/coupon price if the deal has one).
 const empPrice = d => d.store === "Tesco" && state.emp
   ? Math.round((d.club_price ?? d.price) * (1 - EMP_DISCOUNT) * 100) / 100 : null;
-const payPrice = d => empPrice(d) ?? d.price;
+const payPrice = d => empPrice(d) ?? (state.cards ? Math.min(d.price, d.club_price ?? Infinity) : d.price);
 const keyOf = d => `${d.store}|${d.name}|${d.price}`;
 // Watch keywords: every word must appear in the product's name or brand; punctuation is ignored ("Coca-Cola," = "coca cola").
 const words = s => norm(s).replace(/[^a-z0-9%]+/g, " ").trim();
 const watchHit = (d, w) => { const t = " " + words(d.name + " " + (d.brand || "")) + " "; return words(w).split(" ").filter(Boolean).every(p => t.includes(p)); };
-const isWatched = d => state.watch.some(w => watchHit(d, w));
+const isWatched = d => state.watch.some(w => watchesDeal(d, w));
+const watchesDeal = (d, w) => { const r = ruleOf(w); return r.test(d) || (!r.staple && !(r.any ??= state.data.deals.some(r.test)) && watchHit(d, w)); };
 // Keyword offered when watching from a card: the first two words before any comma, without sizes or percentages.
 const suggestKeyword = d => d.name.split(",")[0].replace(/\d+(?:[.,]\d+)?\s?(%|kg|g|ml|l|ks)?(?=\s|$)/gi, " ")
   .split(/\s+/).filter(w => w.length > 1).slice(0, 2).join(" ") || d.name;
@@ -382,11 +413,129 @@ const CAT_ORDER = ["Ovocie a zelenina", "Pečivo", "Mäso a ryby", "Mliečne a v
 // Dates of the flyer a deal came from (current or next-week folder), to spot deals with their own dates.
 const flyerRange = d => { const v = state.data.stores?.[d.store] || {};
   return d.upcoming ? [v.next_from, v.next_to] : [v.valid_from, v.valid_to]; };
-const tomorrow = new Date(Date.now() + 864e5).toISOString().slice(0, 10);
+const tomorrow = localDay(1);
 const isNext = d => d.upcoming && d.valid_from && d.valid_from > today;
 const unitPay = d => d.unit_price == null ? null : Math.round(d.unit_price * payPrice(d) / d.price * 100) / 100;
 const unitText = d => { const u = unitPay(d); if (u == null) return "";
   return d.unit_basis === "pranie" ? `${eur(u)} / pranie` : `${eur(u)} / ${d.unit_basis}`; };
+// ---------- Which deals really are "maslo"?
+// name; words that must match; words that rule it out; categories; unit to compare; usual amount for one shopping
+const STAPLE_ROWS = `
+maslo;maslo;arasid|rastlin|prichut|kakao|bambuck|telov;M;kg;0.25
+mlieko;(?:bio)?mlieko;telov|dojcens|kokos|salko|kondenz|susen|ochuten;M;l;1
+vajcia;vajcia|vajick\\w*;cokolad|prepel;M;ks;10
+jogurt;jogurty?;napoj;M;kg;0.5
+syr;syry?;;M;kg;0.2
+smotana;smotan[ay];do kavy;M;kg;0.25
+tvaroh;tvaroh;dezert|ochuten;M;kg;0.25
+chlieb;chlieb;zmes;P;kg;0.5
+rožky;rozky|rozok;;P;ks;5
+banány;banany?;cokolad;O;kg;1
+jablká;jablk[aoy];granatov;O;kg;1
+mandarínky;mandarink[ay];;O;kg;1
+pomaranče;pomaranc[ea]?;;O;kg;1
+citróny;citrony?;;O;kg;0.5
+zemiaky;zemiaky;sladke|batat;O;kg;2
+cibuľa;cibula;;O;kg;1
+paradajky;paradajk[ay];susen;O;kg;0.5
+uhorky;uhork[ay];;OT;kg;0.5
+paprika;paprik[ay];mlet;O;kg;0.5
+kuracie prsia;kurac\\w* (?:\\w+ )?(?:prsia|prsn\\w*|prs|rezne);sunk|krmiv|obal;A;kg;1
+kurča;kurca;;A;kg;1.5
+bravčové mäso;bravcov\\w* (?:\\w+ )?(?:stehn\\w*|plec\\w*|krkovic\\w*|kare|bocik|maso|panenk\\w*);uden|sous|trhan|konzerv;A;kg;1
+mleté mäso;mlete\\b.*\\bmaso|maso mlete;;A;kg;0.5
+šunka;sunka;bageta|pena;A;kg;0.2
+saláma;salam[ay];;A;kg;0.2
+párky;parky;;A;kg;0.5
+ryža;ryza;mliecn;T;kg;1
+cestoviny;cestoviny;;T;kg;0.5
+múka;muka;;T;kg;1
+cukor;cukor;vanil|skoric;T;kg;1
+olej;olej;motorov|olivov|sardel;T;l;1
+olivový olej;olivov\\w* olej;;T;l;0.5
+káva;kava;liker|smotan|napoj;TN;kg;0.5
+čaj;caj;ladov;TN;ks;20
+voda;voda;ochuten|ustna|toalet|dojcens|holen;N;l;1.5
+džús;dzus|stava;kapust;NM;l;1
+pivo;pivo|leziak;radler;LN;l;0.5
+víno;vino;nealko|sumiv|varene;L;l;0.75
+čokoláda;cokolad[ay];varenie|susienk|raffaello;S;kg;0.1
+chipsy;chipsy|lupienky;kukuric|pohankov;SO;kg;0.15
+toaletný papier;toaletny papier;vlhcen;D;ks;10
+kuchynské utierky;kuchynsk\\w* utierk\\w*;hubov;D;ks;2
+prací prostriedok;praci|pracie|pranie;pracka;D;pranie;20
+zubná pasta;zubn\\w* past\\w*;;D;l;0.075
+šampón;sampon;darcek;D;l;0.4
+`;
+const CAT1 = { M: "Mliečne a vajcia", P: "Pečivo", O: "Ovocie a zelenina", A: "Mäso a ryby", T: "Trvanlivé potraviny", S: "Sladké a slané",
+  N: "Nápoje", L: "Alkohol", D: "Drogéria a čistenie", Z: "Mrazené" };
+const plain = s => String(s ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9%,]+/g, " ").trim();
+const STAPLES = STAPLE_ROWS.trim().split("\n").map(r => {
+  const [label, yes, no, cats, basis, need] = r.split(";");
+  return { label, yes: new RegExp(`\\b(?:${yes})\\b`), no: no ? new RegExp(no) : null, cats: [...cats].map(c => CAT1[c]), basis, need: +need };
+});
+// The product itself stands before "s / v / na / z…": "Perla s maslovou príchuťou" is not butter.
+const headOf = d => d._h ??= plain(`${d.name.replace(/^Z lásky k tradícii/i, "")}`).split(/ (?:s|so|v|vo|na|z|zo|do|pre|bez) /)[0].replace(/,/g, " ");
+const fullOf = d => d._f ??= plain(`${d.name} ${d.brand || ""}`).replace(/,/g, " ");
+// Other forms of a noun ("jablko" finds "jablká") but not the adjective ("maslo" doesn't find "maslové").
+const NOUN_END = "(?:|a|o|e|i|y|u|ia|ie|ka|ky|ko|ok|ek|ov|iek)";
+const stemOf = w => w.length > 3 ? w.replace(/(?:ia|ie|[aeiouy])$/, "") : w;
+const ruleCache = new Map();
+function ruleOf(term) {
+  const t = plain(term).replace(/,/g, " ").trim();
+  if (ruleCache.has(t)) return ruleCache.get(t);
+  const st = STAPLES.find(s => plain(s.label) === t) || STAPLES.find(s => s.yes.test(t) && !s.no?.test(t));
+  let rule;
+  if (st) {
+    // "Rajo maslo": butter, and the other words must be there too.
+    const extra = plain(st.label) === t ? [] : t.replace(st.yes, " ").split(" ").filter(w => w.length > 1).map(stemOf);
+    rule = { ...st, term, staple: true, test: d => st.cats.includes(d.category) && st.yes.test(headOf(d)) && !st.no?.test(fullOf(d)) && extra.every(w => fullOf(d).includes(w)) };
+  } else {
+    const ws = t.split(" ").filter(Boolean), res = ws.map(w => new RegExp(`\\b${stemOf(w)}${NOUN_END}\\b`));
+    rule = { label: term, term, staple: false, basis: null, need: null,
+      test: d => ws.length > 0 && res.every(r => r.test(headOf(d)) || r.test(plain(d.brand))) };
+  }
+  ruleCache.set(t, rule); return rule;
+}
+const PIECE = "(?:ks|kus|rol|kotuc|vrec|sac|vajc)";
+const piecesOf = d => { const u = plain(d.unit), m = new RegExp(`(\\d+) ?x ?(\\d+) ?${PIECE}`).exec(u); if (m) return m[1] * m[2];
+  const k = new RegExp(`(\\d+) ?${PIECE}`).exec(u); return k ? +k[1] : null; };
+const perUnit = (d, basis) => basis === "ks" ? (n => n ? payPrice(d) / n : null)(piecesOf(d))
+  : basis && d.unit_basis !== basis ? null : d.unit_price == null ? null : d.unit_price * payPrice(d) / d.price;
+// A word nothing matches as a product ("kapsul") still finds it anywhere in the name or brand, as before.
+const matching = (term, deals) => { const r = ruleOf(term), hits = deals.filter(r.test); return hits.length || r.staple ? hits : deals.filter(d => watchHit(d, term)); };
+/** Real offers of one item, cheapest per kg / l / piece first; offers without a unit price last. */
+function offersOf(term, deals) {
+  const rule = ruleOf(term), hits = matching(term, deals);
+  const count = {}; hits.forEach(d => d.unit_basis && (count[d.unit_basis] = (count[d.unit_basis] || 0) + 1));
+  const basis = rule.basis || Object.keys(count).sort((a, b) => count[b] - count[a])[0] || null;
+  // Nothing has a comparable unit (tea, rolls): compare whole packs.
+  const byPack = !hits.some(d => perUnit(d, basis) != null);
+  const offers = hits.map(d => ({ d, per: byPack ? payPrice(d) : perUnit(d, basis) })).sort((a, b) => (a.per ?? 1e9) - (b.per ?? 1e9) || payPrice(a.d) - payPrice(b.d));
+  // Unknown item: compare the amount in the cheapest pack.
+  const best = offers[0], need = byPack ? 1 : rule.need ?? (best?.per ? Math.round(payPrice(best.d) / best.per * 1000) / 1000 : null);
+  return { term, label: rule.label, staple: rule.staple, basis: byPack ? null : basis, need, offers };
+}
+/** Every store: what it has from the list and what the same amounts cost. Most items first, then the lower price. */
+function compareStores(groups, stores) {
+  const rows = stores.map(store => {
+    const picks = groups.map(g => { const o = g.offers.find(o => o.d.store === store && o.per != null);
+      return o && g.need ? { g, o, cost: o.per * g.need } : null; });
+    const got = picks.filter(Boolean);
+    return { store, picks, got, missing: groups.filter((g, i) => !picks[i]), total: got.reduce((s, p) => s + p.cost, 0) };
+  }).sort((a, b) => b.got.length - a.got.length || a.total - b.total);
+  const win = rows[0];
+  // Fair comparison of an incomplete store: the same items in the winning store.
+  for (const r of rows) { const both = r.picks.map((p, i) => p && win.picks[i] ? [p.cost, win.picks[i].cost] : null).filter(Boolean);
+    r.common = both.length; r.here = both.reduce((s, x) => s + x[0], 0); r.inWinner = both.reduce((s, x) => s + x[1], 0); }
+  // Is a second stop worth it?
+  let second = null;
+  for (const r of rows.slice(1)) { const save = win.picks.reduce((s, p, i) => s + (r.picks[i] && p ? Math.max(0, p.cost - r.picks[i].cost) : 0), 0);
+    const adds = r.picks.filter((p, i) => p && !win.picks[i]).length;
+    if (!second || adds > second.adds || (adds === second.adds && save > second.save)) second = { store: r.store, save, adds }; }
+  return { rows, win, second };
+}
+
 // Price history (from docs/history.json via merge.py): how this price compares to earlier flyers.
 const histTag = d => {
   const h = d.hist; if (!h) return null;
@@ -467,7 +616,9 @@ const shareLink = () => `${location.origin}${location.pathname}#k=${sync.code}`;
 function joinFromLink() { const m = location.hash.match(/k=([a-z0-9-]{12,})/i);
   if (m) { history.replaceState(null, "", location.pathname); if (m[1] !== sync.code && confirm("Pripojiť sa k zdieľanému zoznamu?")) joinCode(m[1]); } }
 joinFromLink(); window.addEventListener("hashchange", joinFromLink);
-document.addEventListener("visibilitychange", () => { if (!document.hidden) syncNow(); });
+document.addEventListener("visibilitychange", () => { if (document.hidden) return;
+  if (localDay(0) !== today) location.reload();  // left open overnight: "končí zajtra" must be true again
+  syncNow(); });
 setInterval(() => { if (!document.hidden) syncNow(); }, 20000);
 
 const isShared = () => !!sync.code && state.target === "shared";
@@ -497,9 +648,15 @@ let images = {};
 const sized = (u, small) => !u ? null : u.includes("digitalcontent.api.tesco.com") ? u.replace(/\?w=\d+/, "") + (small ? "?w=150" : "?w=540")
   : u.includes("kaufland.media") ? u.split("?")[0] : u;  // Kaufland's server rejects size parameters
 const imgFor = (d, small) => sized(d.image || (images[imgKey(d.name)] || {}).url, small);
-// Photos are only shown in the detail sheet, so loading them never redraws the list.
+// Photos arrive after the list: fill the empty boxes in place, never redraw.
+// Only the store's own photo: the data also lends photos of similar products, and Lidl's butter must not show Tesco's packet.
+const ownPhoto = d => { const u = imgFor(d, true); return u && u.includes({ Kaufland: "kaufland.", Tesco: "tesco." }[d.store] || "//" + d.store.toLowerCase()) ? u : null; };
+const photoHtml = d => { const u = !navigator.connection?.saveData && ownPhoto(d);  // Kaufland's photos are about 60 KB each
+  return u ? `<img src="${esc(u)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">` : esc((d.name.match(/\p{L}/u) || [""])[0].toUpperCase()); };
+document.addEventListener("error", e => { const box = e.target.closest?.(".ph"); if (box) box.textContent = "·"; }, true);
 fetch("images.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : {}).then(j => {
   images = j; if (openEl === $("#sheet")) openSheet(state.data.deals[+$("#sheet").dataset.idx]);
+  document.querySelectorAll(".deal").forEach(c => { const b = c.querySelector(".ph"), d = state.data.deals[+c.dataset.idx]; if (!b.firstElementChild && ownPhoto(d)) b.innerHTML = photoHtml(d); });
 }).catch(() => {});
 
 // Store chips, week switch and the dates line (rebuilt when stores are hidden in Nastavenia).
@@ -526,15 +683,16 @@ async function init() {
     state.data = await r.json();
     state.data.deals.forEach((d, i) => d._i = i);
   } catch (e) {
-    $("#validity").textContent = "Nepodarilo sa načítať akcie. Skontroluj pripojenie.";
+    state.failed = true;
   }
   buildHeader();
   render();
   syncNow();
 }
 
-function filtered() {
-  const q = searchTerms(state.q);
+function filtered(useQuery = true) {
+  const q = useQuery ? searchTerms(state.q) : [];
+  if (state.tab === "home") return state.data.deals.filter(d => usable(d) && q.every(alts => alts.some(a => searchText(d).includes(a)))).sort((a, b) => (b.discount ?? -1) - (a.discount ?? -1));
   let list = state.data.deals.filter(d => shown(d) &&
     (state.week === "next" ? isNext(d) : !isNext(d)) &&
     (!state.quick.has("watched") || isWatched(d)) &&
@@ -554,41 +712,130 @@ function filtered() {
   return list.sort((a, b) => (expired(a) - expired(b)) || by(a, b));
 }
 
-function dealCard(d, showStore = true) {
-  const inList = L().some(i => i.key === keyOf(d));
-  const ct = cardOnly(d), tag = ct.tag ? `<div><span class="cardtag">${esc(ct.tag)}</span></div>` : "";
+// Valid today, in a store this household goes to, at a price it can get.
+const usable = d => shown(d) && !expired(d) && !isNext(d) && (state.cards || !cardOnly(d).tag || d.club_price != null);
+const perText = (d, basis) => { const p = basis && perUnit(d, basis); return p ? `${eur(p)} / ${basis}` : unitText(d); };
+const offersWord = n => `${n} ${n === 1 ? "ponuka" : n < 5 ? "ponuky" : "ponúk"}`;
+/** One offer. word = the household's own word above the name, open = item whose other offers the row unfolds. */
+function dealCard(d, { store = true, word = "", basis = null, open = null, more = 0, best = false } = {}) {
+  const inList = L().some(i => i.key === keyOf(d)), ct = cardOnly(d), p = payPrice(d), end = endsTag(d), per = perText(d, basis);
+  const club = d.club_price != null && d.club_price < d.price ? STORE_CLUB[d.store] || "karta" : "";
+  const card = empPrice(d) != null ? "so zam. kartou" : ct.tag || (!club ? "" : p < d.price ? "s " + club : `${club} ${eur(d.club_price)}`);
   const [ff, ft] = flyerRange(d);
-  const differs = (d.valid_from && d.valid_from !== ff) || (d.valid_to && d.valid_to !== ft);
-  const dates = differs ? `len ${fmtRange(d.valid_from || ff, d.valid_to || ft)}` : "";
-  return `<article class="deal ${isWatched(d) ? "watched" : ""} ${expired(d) ? "expired" : ""}" data-idx="${d._i}">
-    ${showStore || expired(d) ? `<div>${showStore ? `<span class="store ${esc(d.store)}">${esc(d.store)}</span>` : ""}${expired(d) ? ' <span class="meta">skončila</span>' : ""}</div>` : ""}
-    <div class="prices">
-      ${empPrice(d) != null ? `
-        <div class="price emp">${eur(empPrice(d))}</div>
-        <div><span class="club empTag">so zam. kartou</span></div>
-        <div class="old" style="text-decoration:none">akcia ${eur(d.price)}${d.club_price != null && d.club_price < d.price ? ` · Clubcard ${eur(d.club_price)}` : ""}</div>
-        ${d.old_price ? `<div class="oldrow"><span class="old">${eur(d.old_price)}</span><span class="pct">−${Math.round((1 - empPrice(d) / d.old_price) * 100)} %</span></div>` : ""}
-        ${tag}
-      ` : `
-        <div class="price">${eur(d.price)}</div>
-        ${d.old_price || d.discount ? `<div class="oldrow">${d.old_price ? `<span class="old">${eur(d.old_price)}</span>` : ""}${d.discount ? `<span class="pct">−${d.discount} %</span>` : ""}</div>` : ""}
-        ${tag}
-        ${d.club_price != null && d.club_price < d.price ? `<div><span class="club">${STORE_CLUB[d.store] || "Karta"} ${eur(d.club_price)}</span></div>` : ""}
-      `}
-    </div>
-    <div class="name">${esc(d.name)}</div>
-    <div class="meta">${[d.brand, d.unit, dates].filter(Boolean).map(esc).join(" · ")}${d.category && d.category !== "Ostatné" ? `${d.brand || d.unit || dates ? " · " : ""}<span class="catx">${esc(d.category)}</span>` : ""}</div>
-    ${unitText(d) || endsTag(d) || state.best?.has(d) || histTag(d) ? `<div class="tags">
-      ${state.best?.has(d) ? `<span class="tag best">najlacnejšie</span>` : ""}
-      ${histTag(d) ? `<span class="tag ${histTag(d).good ? "best" : "hist"}">${histTag(d).text}</span>` : ""}
-      ${endsTag(d) ? `<span class="tag soon">${endsTag(d)}</span>` : ""}
-      ${unitText(d) ? `<span class="unitp">${unitText(d)}</span>` : ""}</div>` : ""}
-    ${ct.rest ? `<div class="note">${esc(ct.rest)}</div>` : ""}
-    <div class="btncol">
-      <button class="addbtn eye ${isWatched(d) ? "on" : ""}" data-watch="${d._i}" aria-label="${isWatched(d) ? "Prestať sledovať" : "Sledovať"}">${EYE}</button>
-      <button class="addbtn ${inList ? "on" : ""}" data-add="${esc(keyOf(d))}" aria-label="${inList ? "Odobrať z nákupu" : "Pridať do nákupu"}">${inList ? CHECK : "+"}</button>
-    </div>
+  const differs = !end && ((d.valid_from && d.valid_from !== ff) || (d.valid_to && d.valid_to !== ft));
+  const meta = [d.brand, d.unit, differs ? `len ${fmtRange(d.valid_from || ff, d.valid_to || ft)}` : "", expired(d) ? "skončila" : ""].filter(Boolean).map(esc).join(" · ");
+  const extra = (end ? ` <span class="end">${end}</span>` : "") + (best ? ` <span class="end good">najlacnejšie</span>` : "")
+    + (more ? ` <span class="end good">${state.openItems.has(open) ? "skryť ponuky" : "+" + offersWord(more)}</span>` : "");
+  return `<article class="deal ${state.tab === "deals" && isWatched(d) ? "watched" : ""} ${expired(d) ? "expired" : ""}" data-idx="${d._i}"${open ? ` data-open="${esc(open)}"` : ""}>
+    <div class="ph">${photoHtml(d)}</div>
+    <div>${word ? `<div class="word">${esc(word)}</div>` : ""}<div class="name">${esc(d.name)}</div>
+      <div class="meta">${store ? `<span class="store ${esc(d.store)}">${esc(d.store)}</span> ` : ""}${meta}${extra}</div>
+      ${ct.rest ? `<div class="note">${esc(ct.rest)}</div>` : ""}</div>
+    <div class="prices"><div class="price ${empPrice(d) != null ? "emp" : ""}">${eur(p)}</div>
+      ${per ? `<span class="unitp">${per}</span>` : ""}
+      ${d.old_price > p ? `<div class="oldrow"><span class="old">${eur(d.old_price)}</span><span class="pct">−${Math.round((1 - p / d.old_price) * 100)} %</span></div>` : d.discount ? `<span class="pct">−${d.discount} %</span>` : ""}
+      ${card ? `<span class="cardtag">${esc(card)}</span>` : ""}</div>
+    <button class="addbtn ${inList ? "on" : ""}" data-add="${esc(keyOf(d))}" aria-label="${inList ? "Odobrať z nákupu" : "Pridať do nákupu"}: ${esc(d.name)}">${inList ? CHECK : "+"}</button>
   </article>`;
+}
+
+// Long lists are drawn in parts while scrolling (all 1,200 rows at once took 0.7 s longer on a slow phone).
+const PART = 30, parts = new Map(), drawn = new Map();
+function inParts(key, deals, opts) {
+  const n = Math.max(PART, drawn.get(key) || 0); parts.set(key, { deals, opts });
+  return deals.slice(0, n).map(d => dealCard(d, opts)).join("") + (n < deals.length ? `<div class="more" data-more="${esc(key)}" data-n="${n}"></div>` : "");
+}
+const moreSeen = new IntersectionObserver(es => es.forEach(e => {
+  if (!e.isIntersecting || !e.target.isConnected) return;
+  const el = e.target, { deals, opts } = parts.get(el.dataset.more), n = +el.dataset.n, next = n + PART;
+  el.insertAdjacentHTML("beforebegin", deals.slice(n, next).map(d => dealCard(d, opts)).join(""));
+  drawn.set(el.dataset.more, next); el.dataset.n = next; moreSeen.unobserve(el);
+  if (next < deals.length) moreSeen.observe(el); else el.remove();   // observe again: it may still be in view
+}), { rootMargin: "1200px" });
+
+// What the data can't promise today: a store whose flyer isn't processed, old data, no signal.
+function notices() {
+  const out = [], gen = state.data.generated?.slice(0, 10);
+  if (navigator.onLine === false) out.push(`<div class="notice offline">Si offline – vidíš akcie uložené v telefóne${gen ? ` (z ${fmtDate(gen)})` : ""}.</div>`);
+  if (state.failed) out.push(`<div class="notice">Nepodarilo sa načítať akcie. Skontroluj pripojenie a otvor appku znova.</div>`);
+  const todo = Object.entries(state.data.stores || {}).filter(([s, v]) => v.todo && !state.hidden.has(s));
+  for (const [s, v] of todo) out.push(`<div class="notice" data-todo="${esc(s)}"><b class="sname ${esc(s)}">${esc(s)}</b>: nový leták ešte nie je spracovaný (zostáva ${v.todo} ${v.todo === 1 ? "strana" : v.todo < 5 ? "strany" : "strán"}). Časť jeho akcií chýba a porovnanie obchodov s nimi nepočíta.</div>`);
+  if (!todo.length && (state.data.complete === false || state.data.source === "rules")) out.push(`<div class="notice">Nové letáky ešte nie sú spracované naplno – niektoré akcie chýbajú.</div>`);
+  if (gen && (new Date(today) - new Date(gen)) / 864e5 >= 3) out.push(`<div class="notice">Akcie sú naposledy stiahnuté ${fmtDate(gen)} Novšie ešte neprišli.</div>`);
+  return out.join("");
+}
+
+// ---------- Čo kúpiť: our items, each with its best offer, and the store that is cheapest for all of them
+const ownWords = () => [...state.mine, ...(sync.code ? state.shared : [])].filter(i => !i.done && !i.price).map(i => i.name);
+const wordKey = w => { const r = ruleOf(w); return r.staple && plain(r.label) === plain(w) ? r.label : plain(w); };
+const homeItems = () => [...new Map([...state.watch, ...ownWords()].reverse().map(w => [wordKey(w), w])).values()].reverse();
+// Words from the lists and from what was ticked off before, most often bought first.
+const wordOf = i => { if (!i.price) return i.name; const d = dealOfItem(i) || { name: i.name, category: i.cat }; return STAPLES.find(s => ruleOf(s.label).test(d))?.label; };
+function suggestions(have) {
+  const keys = new Set(have.map(wordKey)), n = { ...bought };
+  [...state.mine, ...state.shared].forEach(i => { const w = wordOf(i); if (w) n[w] = (n[w] || 0) + 1; });
+  return Object.keys(n).filter(w => !keys.has(wordKey(w))).sort((a, b) => n[b] - n[a]).slice(0, 6);
+}
+const storesOn = () => Object.keys(state.data.stores || {}).filter(s => !state.hidden.has(s));
+const things = n => `${n} ${n === 1 ? "vec" : n > 1 && n < 5 ? "veci" : "vecí"}`;
+const amount = g => g.basis === "ks" ? `${g.need} ks` : g.basis === "pranie" ? `${g.need} praní` : !g.basis ? "1 balenie"
+  : g.need < 1 ? `${Math.round(g.need * 1000)} ${g.basis === "kg" ? "g" : "ml"}` : `${String(g.need).replace(".", ",")} ${g.basis}`;
+
+function verdict(groups, total) {
+  const have = groups.filter(g => g.offers.length), stores = storesOn();
+  if (!have.length || !stores.length) return "";
+  const { rows, win, second } = compareStores(have, stores), names = gs => gs.map(g => esc(g.term)).join(", ");
+  const tip = second?.adds ? `${things(second.adds)} navyše ${inStore(second.store)}` : second?.save > 0.5 ? `so zastávkou aj ${inStore(second.store)} ušetríš ešte ${eur(second.save)}` : "";
+  const packs = win.got.reduce((s, p) => s + payPrice(p.o.d) * minQty(p.o.d), 0);  // what the till will say
+  const allIn = win.got.every(p => L().some(i => i.key === keyOf(p.o.d)));
+  return `<section class="verdict" id="verdict"><div class="meta">${win.got.length === total ? "Celý zoznam kúpiš najlacnejšie" : "Najviac vecí v akcii je"}</div>
+    <div class="big">${esc(inStore(win.store))} za ${eur(win.total)}</div>
+    <div class="meta">${win.got.length} z ${things(total)}${win.missing.length ? ` · bez: ${names(win.missing)}` : ""}${tip ? ` · ${tip}` : ""}<br>prepočet na bežné množstvá, celé balenia ${eur(packs)}</div>
+    <button class="btn ${allIn ? "on" : "primary"}" data-fill="${esc(win.store)}">${allIn ? "Všetko je v nákupe" : `Dať ${things(win.got.length)} do nákupu`}</button>
+    <details data-cmp ${state.cmpOpen ? "open" : ""}><summary>Porovnať obchody</summary>
+      ${rows.map(r => `<div class="cmp" data-cmpstore="${esc(r.store)}"><div><span><b class="sname ${esc(r.store)}">${esc(r.store)}</b> ${r.got.length} z ${total}</span><b>${r.got.length ? eur(r.total) : "–"}</b></div>
+        ${r.missing.length && r.got.length ? `<div class="meta">Nemá v akcii: ${names(r.missing)}</div>` : ""}
+        ${r !== win && r.common && r.common < win.got.length ? `<div class="meta">Rovnaké ${things(r.common)} ${esc(inStore(win.store))}: ${eur(r.inWinner)}</div>` : ""}</div>`).join("")}
+      <p class="meta">Počíta sa s bežným množstvom (${have.map(g => `${esc(g.term)} ${amount(g)}`).join(", ")})${state.cards ? " a s cenami na karty obchodov" : ""}.</p></details></section>`;
+}
+function renderPick() {
+  const own = state.watch.filter(w => !STAPLES.some(s => plain(s.label) === plain(w)));
+  const on = w => state.watch.some(x => plain(x) === plain(w)), n = state.watch.length;
+  $("#view").innerHTML = notices() + `<p class="meta">Ťukni na to, čo bežne kupujete. Appka potom sama ukáže, kde je to tento týždeň najlacnejšie.</p>
+    <div class="pick">${[...own, ...STAPLES.map(s => s.label)].map(w => `<button class="chip" data-item="${esc(w)}" aria-pressed="${on(w)}">${esc(w)}</button>`).join("")}</div>
+    <form class="addrow" id="watchForm"><input id="watchText" placeholder="Niečo iné, napr. Pilsner" aria-label="Pridať vlastnú vec" autocomplete="off"><button class="btn">Pridať</button></form>
+    <div class="pickfoot"><button class="btn primary" data-finish="1" ${n || ownWords().length ? "" : "disabled"}>Hotovo${n ? ` (${n})` : ""}</button></div>`;
+}
+function renderHome() {
+  if (state.q.trim()) return renderSearch();
+  const items = homeItems();
+  if (state.picking || !items.length) { state.picking = true; return renderPick(); }
+  const live = state.data.deals.filter(usable), groups = items.map(w => offersOf(w, live));
+  const ending = day => groups.map(g => ({ g, os: g.offers.filter(o => o.d.valid_to === day) })).filter(x => x.os.length);
+  const count = day => new Set(ending(day).flatMap(x => x.os.map(o => o.d))).size, nT = count(today), nM = count(tomorrow);
+  if ((state.ends === "today" && !nT) || (state.ends === "tomorrow" && !nM)) state.ends = "";
+  const chip = (k, label, n) => n ? `<button class="chip" data-ends="${k}" aria-pressed="${state.ends === k}">${label} · ${n}</button>` : "";
+  const chips = `<div class="row homechips">${chip("tomorrow", "Končí zajtra", nM)}${chip("today", "Končí dnes", nT)}<button class="chip" data-edit="1">Upraviť moje veci</button></div>`;
+  if (state.ends) { $("#view").innerHTML = notices() + chips + ending(state.ends === "today" ? today : tomorrow).map(({ g, os }) =>
+    `<div class="group">${esc(g.term)}</div>${os.map(o => dealCard(o.d, { basis: g.basis })).join("")}`).join(""); return; }
+  const none = groups.filter(g => !g.offers.length), next = state.data.deals.filter(d => shown(d) && isNext(d));
+  const soon = items.map(w => offersOf(w, next)).filter(g => g.offers.length), tips = suggestions(items);
+  $("#view").innerHTML = notices() + verdict(groups, items.length) + chips +
+    groups.filter(g => g.offers.length).map(g => { const n = g.offers.length - 1;
+      return dealCard(g.offers[0].d, { word: g.term, basis: g.basis, open: n ? g.term : null, more: n }) +
+        (n && state.openItems.has(g.term) ? `<div class="offers">${g.offers.map(x => dealCard(x.d, { basis: g.basis })).join("")}</div>` : ""); }).join("") +
+    (none.length ? `<p class="meta">Tento týždeň nie je v akcii: ${none.map(g => esc(g.term)).join(", ")}.</p>` : "") +
+    (tips.length ? `<div class="group">Kupujete aj</div><div class="row homechips">${tips.map(w => `<button class="chip" data-item="${esc(w)}">+ ${esc(w)}</button>`).join("")}</div>` : "") +
+    (soon.length ? `<div class="group">Budúci týždeň</div>${soon.map(g => dealCard(g.offers[0].d, { word: g.term, basis: g.basis })).join("")}` : "");
+}
+// Search: the product itself first, all stores together, cheapest per kg / l on top; then everything else containing the word.
+function renderSearch() {
+  const g = offersOf(state.q, filtered(false).filter(d => !expired(d))), hit = new Set(g.offers.map(o => o.d)), rest = filtered().filter(d => !hit.has(d) && !expired(d));
+  const per = { kg: "za kilo", l: "za liter", ks: "za kus", pranie: "za pranie" }[g.basis] || "";
+  $("#view").innerHTML = notices() + (g.offers.length ? `<div class="group">${esc(state.q.trim())}<span class="meta">hore najlacnejšie ${per}</span></div>` +
+      g.offers.map((o, i) => dealCard(o.d, { basis: g.basis, best: i === 0 && g.offers.length > 1 && o.per != null })).join("") : "") +
+    (rest.length ? `<div class="group">${g.offers.length ? "Ďalšie výsledky" : "Výsledky"}<span class="meta">${rest.length}</span></div>${inParts("search", rest)}` : "") +
+    (g.offers.length || rest.length ? "" : `<div class="empty">Nič sa nenašlo.</div>`);
 }
 
 function flyerLink(d) {
@@ -608,7 +855,7 @@ function openSheet(d) {
     <div class="grab"></div>
     <button class="sclose" aria-label="Zavrieť">×</button>
     <div class="store ${esc(d.store)}">${esc(d.store)}${d.category && d.category !== "Ostatné" ? ` <span class="cat">${esc(d.category)}</span>` : ""}</div>
-    ${imgFor(d) ? `<img class="simg" src="${esc(imgFor(d))}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ""}
+    ${imgFor(d) ? `<figure class="sfig"><img class="simg" src="${esc(imgFor(d))}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.remove()">${ownPhoto(d) ? "" : `<figcaption class="meta">ilustračná fotka</figcaption>`}</figure>` : ""}
     <h2 class="sname-big">${esc(d.name)}</h2>
     <div class="meta">${[d.brand, d.unit].filter(Boolean).map(esc).join(" · ")}</div>
     <div class="sprice">
@@ -716,32 +963,19 @@ const itemPrice = i => i.price != null && qtyOf(i) < minOf(i) && i.old_price ? i
 const closed = new Set(load("akcie.closed", []));
 
 function renderDeals() {
+  if (state.q.trim()) return renderSearch();
   const list = filtered();
-  state.best = new Set();
-  if (state.q.trim()) {
-    const live = list.filter(d => !expired(d) && unitPay(d) != null);
-    for (const basis of new Set(live.map(d => d.unit_basis))) {
-      const same = live.filter(d => d.unit_basis === basis);
-      if (same.length < 2) continue;
-      const min = Math.min(...same.map(unitPay));
-      same.filter(d => unitPay(d) === min).forEach(d => state.best.add(d));
-    }
-  }
-  const rulesNote = state.data.complete === false || state.data.source === "rules"
-    ? `<div class="notice">Nové letáky ešte nie sú spracované naplno – niektoré akcie chýbajú. Úplný zoznam pribudne po týždennom spracovaní.</div>` : "";
-  const offline = navigator.onLine === false
-    ? `<div class="notice offline">Si offline – vidíš akcie uložené v telefóne${state.data.generated ? ` (z ${fmtDate(state.data.generated.slice(0, 10))})` : ""}.</div>` : "";
   const stores = [...new Set([...STORE_ORDER, ...list.map(d => d.store)])].filter(s => list.some(d => d.store === s));
   const sections = stores.map(s => {
     const items = list.filter(d => d.store === s);
     const live = items.filter(d => !expired(d)), ended = items.length - live.length;
     const v = state.data.stores?.[s] || {};
     const range = state.week === "next" ? fmtRange(v.next_from, v.next_to) : fmtRange(...storeRange(s));
-    const open = state.q || !closed.has(s);
+    const open = !closed.has(s);
     return `<details class="shop" data-shop="${esc(s)}" ${open ? "open" : ""}>
       <summary><span class="store ${esc(s)}">${esc(s)}</span>
         <span class="meta">${live.length} akcií${range ? " · " + range : ""}</span></summary>
-      ${(state.showEnded.has(s) ? items : live).map(d => dealCard(d, false)).join("")}
+      ${inParts("shop " + s, state.showEnded.has(s) ? items : live, { store: false })}
       ${ended ? `<button class="chip showexp" data-ended="${esc(s)}">${state.showEnded.has(s) ? "Skryť skončené" : `Zobraziť skončené (${ended})`}</button>` : ""}
     </details>`;
   }).join("");
@@ -756,18 +990,20 @@ function renderDeals() {
         <button class="chip" data-goweek="next" style="margin-top:8px">Zobraziť budúci týždeň</button></div>`;
     }
   }
-  $("#view").innerHTML = offline + rulesNote + later + (sections || (later ? "" : `<div class="empty">Nič sa nenašlo.</div>`));
+  $("#view").innerHTML = notices() + later + (sections || (later ? "" : `<div class="empty">Nič sa nenašlo.</div>`));
 }
 
 const catOf = i => i.cat || dealOfItem(i)?.category || "Ostatné";
 function itemRow(i) {
   const d = !i.done && dealOfItem(i), alt = d && !state.shopMode ? alternatives(d)[0] : null;
+  const own = !i.done && !i.price ? offersOf(i.name, state.data.deals.filter(usable)).offers[0] : null;
   return `<label class="item ${i.done ? "done" : ""}">
     <input type="checkbox" data-done="${esc(i.key)}" ${i.done ? "checked" : ""}>
     <div class="grow"><div class="name">${esc(i.name)}</div>
       ${i.price ? `<div class="meta">${qtyOf(i) > 1 ? `${qtyOf(i)} × ` : ""}${eur(itemPrice(i))}${i.old_price && itemPrice(i) !== i.old_price ? ` <s>${eur(i.old_price)}</s>` : ""}${i.unit ? " · " + esc(i.unit) : ""}${qtyOf(i) > 1 ? ` · spolu <b>${eur(itemPrice(i) * qtyOf(i))}</b>` : ""}</div>` : ""}
       ${!i.done && i.price && qtyOf(i) < minOf(i) ? `<div class="minwarn">Akciová cena ${eur(i.price)} platí až od ${minOf(i)} ks</div>` : ""}
-      ${alt ? `<div class="cheaper">Lacnejšie ${esc(inStore(alt.store))}: ${eur(payPrice(alt))}${alt.unit && norm(alt.unit) !== norm(i.unit) ? ` (${esc(alt.unit)}, ${unitText(alt)})` : ""}</div>` : ""}</div>
+      ${alt ? `<div class="cheaper">Lacnejšie ${esc(inStore(alt.store))}: ${eur(payPrice(alt))}${alt.unit && norm(alt.unit) !== norm(i.unit) ? ` (${esc(alt.unit)}, ${unitText(alt)})` : ""}</div>` : ""}
+      ${own ? `<div class="cheaper">V akcii ${esc(inStore(own.d.store))}: ${esc(own.d.name)}, ${eur(payPrice(own.d))}</div>` : ""}</div>
     <div class="qty"><button class="qbtn" data-qty="-1" data-key="${esc(i.key)}" aria-label="Menej">−</button><span>${qtyOf(i)}</span><button class="qbtn" data-qty="1" data-key="${esc(i.key)}" aria-label="Viac">+</button></div>
     ${state.shopMode ? "" : `<button class="x" data-del="${esc(i.key)}" aria-label="Odstrániť">×</button>`}</label>`;
 }
@@ -852,42 +1088,35 @@ function listText() {
     `\n${g}\n` + items.map(i => `• ${qtyOf(i) > 1 ? qtyOf(i) + "× " : ""}${i.name}${i.unit ? ` (${i.unit})` : ""}${i.price ? ` – ${eur(itemPrice(i))}` : ""}`).join("\n")).join("\n");
 }
 
-function renderWatch() {
-  const matches = state.data.deals.filter(d => shown(d) && !expired(d) && !isNext(d) && isWatched(d));
-  const soon = state.data.deals.filter(d => shown(d) && isNext(d) && isWatched(d));
-  $("#view").innerHTML = `
-    <p class="meta">Napíš, čo bežne kupuješ. Keď je to v akcii, zvýrazní sa to v zozname akcií.</p>
-    <form class="addrow" id="watchForm"><input id="watchText" placeholder="napr. maslo, Pilsner, kuracie prsia" autocomplete="off">
-      <button class="btn primary">Sledovať</button></form>
-    <div>${state.watch.map(w => `<span class="kw">${esc(w)}<button class="x" data-unwatch="${esc(w)}" aria-label="Prestať sledovať">×</button></span>`).join("")}</div>
-    <div class="group">Tento týždeň v akcii (${matches.length})</div>
-    ${matches.map(dealCard).join("") || `<div class="empty">${state.watch.length ? "Nič zo sledovaného nie je teraz v akcii." : "Zatiaľ nič nesleduješ."}</div>`}
-    ${soon.length ? `<div class="group">Budúci týždeň (${soon.length})</div>${soon.map(dealCard).join("")}` : ""}`;
-}
-
-const TAB_TITLE = { deals: "Akcie", list: "Nákup", watch: "Sledované" };
-function render() {
-  const onDeals = state.tab === "deals";
-  $("#controls").style.display = $("#validity").style.display = onDeals ? "" : "none";
-  $("#title").textContent = TAB_TITLE[state.tab];
-  $("header").classList.toggle("small", !onDeals);
-  ({ deals: renderDeals, list: renderList, watch: renderWatch })[state.tab]();
+const TAB_TITLE = { home: "Čo kúpiť", deals: "Akcie", list: "Nákup" };
+function updateBadge() {
   const open = state.mine.filter(i => !i.done).length + (sync.code ? state.shared.filter(i => !i.done).length : 0);
   $("#listBadge").innerHTML = open ? `<span class="badge">${open}</span>` : "";
-  const hits = state.data.deals.filter(d => shown(d) && !expired(d) && !isNext(d) && isWatched(d)).length;
+}
+function render() {
+  const onDeals = state.tab === "deals", onList = state.tab === "list";
+  moreSeen.disconnect(); parts.clear();
+  ({ home: renderHome, deals: renderDeals, list: renderList })[state.tab]();
+  document.querySelectorAll(".more").forEach(m => moreSeen.observe(m));
+  if (!onList) $("#view").classList.remove("shopmode");
+  $("#controls").style.display = onList ? "none" : "";
+  $("#validity").style.display = onDeals ? "" : "none";
+  $("#filtersBtn").style.display = $("#stores").style.display = onDeals ? "" : "none";
+  $("#weeks").style.display = onDeals && $("#weeks").childElementCount ? "" : "none";
+  $("#title").textContent = TAB_TITLE[state.tab];
+  $("header").classList.toggle("small", !onDeals); $("header").classList.toggle("flow", state.tab === "home");
+  updateBadge();
   const nf = state.quick.size + (state.cat ? 1 : 0);
   $("#fcount").hidden = !nf; $("#fcount").textContent = nf; $("#filtersBtn").classList.toggle("active", nf > 0);
   if (openEl === $("#fsheet")) renderFilters();
   updateWake();
-  $("#watchBadge").innerHTML = hits ? `<span class="badge">${hits}</span>` : "";
-  document.querySelectorAll("nav button").forEach(b => b.toggleAttribute("aria-current", b.dataset.tab === state.tab));
-  document.querySelectorAll("nav button[aria-current]").forEach(b => b.setAttribute("aria-current", "page"));
+  document.querySelectorAll("nav button").forEach(b => b.dataset.tab === state.tab ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
 }
 
 let searchTimer;  // redraw once typing pauses, not on every letter
-$("#q").addEventListener("input", e => { clearTimeout(searchTimer); searchTimer = setTimeout(() => { state.q = e.target.value; render(); }, 150); });
+$("#q").addEventListener("input", e => { clearTimeout(searchTimer); searchTimer = setTimeout(() => { state.q = e.target.value; drawn.clear(); render(); }, 150); });
 // ---------- Filtre (one button instead of three rows of chips)
-const QUICK = [["watched", "Sledované"], ["big", "−30 % a viac"], ["food", "Potraviny"], ["drug", "Drogéria"], ["low", "Historicky najlacnejšie"]];
+const QUICK = [["watched", "Moje veci"], ["big", "−30 % a viac"], ["food", "Potraviny"], ["drug", "Drogéria"], ["low", "Historicky najlacnejšie"]];
 const SORTS = [["disc", "Najväčšia zľava"], ["price", "Najnižšia cena"], ["unit", "Najlacnejšie za kg / l"], ["name", "Podľa názvu"]];
 function renderFilters() {
   const cats = CAT_ORDER.filter(c => state.data.deals.some(d => d.category === c));
@@ -933,10 +1162,12 @@ function renderSettings() {
     <h3>Ceny</h3>
     <label class="setrow"><span>Zamestnanecká karta Tesco<small>−15 % navyše k akciovej cene</small></span>
       <input type="checkbox" class="switch" id="setEmp" ${state.emp ? "checked" : ""}></label>
+    <label class="setrow"><span>Karty obchodov<small>Počítať s cenami na Clubcard, Bonus, Lidl Plus a Kaufland Card</small></span>
+      <input type="checkbox" class="switch" id="setCards" ${state.cards ? "checked" : ""}></label>
     <h3>Obchody, kam chodím</h3>
     ${stores.map(s => `<label class="setrow"><span class="sname ${esc(s)}">${esc(s)}</span>
       <input type="checkbox" class="switch" data-hide="${esc(s)}" ${state.hidden.has(s) ? "" : "checked"}></label>`).join("")}
-    <p class="meta">Vypnuté obchody sa nezobrazia v akciách, sledovaných ani pri „lacnejšie inde“.</p>
+    <p class="meta">Vypnuté obchody sa nezobrazia v akciách, v mojich veciach ani v porovnaní obchodov.</p>
     <h3>Vzhľad</h3>
     <div class="wrap">${themes.map(([k, l]) => `<button class="chip" data-theme="${k}" aria-pressed="${state.theme === k}">${l}</button>`).join("")}</div>`;
 }
@@ -944,6 +1175,7 @@ $("#settingsBtn").addEventListener("click", () => { renderSettings(); showSheet(
 $("#ssheet").addEventListener("change", e => {
   const t = e.target;
   if (t.id === "setEmp") { state.emp = t.checked; save("akcie.emp", state.emp); }
+  else if (t.id === "setCards") { state.cards = t.checked; save("akcie.cards", state.cards); }
   else if (t.dataset.hide) {
     t.checked ? state.hidden.delete(t.dataset.hide) : state.hidden.add(t.dataset.hide);
     save("akcie.hidden", [...state.hidden]); save("akcie.stores", [...state.stores]); buildHeader();
@@ -985,10 +1217,15 @@ $("#stores").addEventListener("click", e => {
 });
 document.querySelector("nav").addEventListener("click", e => {
   const t = e.target.closest("button")?.dataset.tab; if (!t) return;
-  state.tab = t; render(); window.scrollTo(0, 0);
+  if (t === state.tab && t === "home") { state.ends = ""; state.picking = false; }
+  if (state.q) { state.q = ""; $("#q").value = ""; }
+  state.tab = t; drawn.clear(); setCompact(false); render(); window.scrollTo(0, 0);
 });
 $("#view").addEventListener("click", e => {
   const card = e.target.closest(".deal");
+  if (card?.dataset.open && !e.target.closest("button, a")) {
+    const w = card.dataset.open; state.openItems.has(w) ? state.openItems.delete(w) : state.openItems.add(w); render(); return;
+  }
   if (card && !e.target.closest("button, a") && card.dataset.idx) { openSheet(state.data.deals[+card.dataset.idx]); return; }
 });
 $("#sheetBack").addEventListener("click", closeSheet);
@@ -1014,7 +1251,19 @@ document.querySelectorAll(".sheet").forEach(sh => {
   });
 });
 document.addEventListener("keydown", e => { if (e.key === "Escape" && openEl) closeSheet(); });
-$("#view").addEventListener("click", e => { if (e.target.dataset.del || e.target.dataset.qty) e.preventDefault(); handleAction(e.target); });
+$("#view").addEventListener("click", e => { if (e.target.dataset.del || e.target.dataset.qty) e.preventDefault(); handleAction(e.target.closest("button") || e.target); });
+const putInList = d => { const min = minQty(d);
+  L().push({ key: keyOf(d), name: d.name, store: d.store, price: payPrice(d), old_price: d.old_price, unit: d.unit, qty: min, min, cat: d.category, done: false, t: now() }); };
+// Adding from a long list only repaints the buttons, so the list doesn't jump.
+function listChanged() {
+  saveL(); syncSoon(); updateBadge();
+  if (state.tab === "list") return render();
+  const keys = new Set(L().map(i => i.key));
+  document.querySelectorAll("#view .addbtn").forEach(b => { const on = keys.has(b.dataset.add);
+    if (b.classList.contains("on") === on) return;
+    b.classList.toggle("on", on); if (on) b.innerHTML = CHECK; else b.textContent = "+";
+    b.ariaLabel = b.ariaLabel.replace(/^[^:]+/, on ? "Odobrať z nákupu" : "Pridať do nákupu"); });
+}
 function handleAction(target) {
   const t = target;
   if (t.dataset.qty) {
@@ -1025,19 +1274,26 @@ function handleAction(target) {
     const i = L().findIndex(x => x.key === t.dataset.add);
     if (i >= 0) { markDeleted(L()[i].key); L().splice(i, 1); }
     else {
-      const d = state.data.deals.find(d => keyOf(d) === t.dataset.add);
-      const min = minQty(d);
-      L().push({ key: keyOf(d), name: d.name, store: d.store, price: payPrice(d), old_price: d.old_price, unit: d.unit,
-                 qty: min, min, cat: d.category, done: false, t: now() });
+      putInList(state.data.deals.find(d => keyOf(d) === t.dataset.add));
     }
-    saveL(); render(); syncSoon();
+    listChanged();
+  } else if (t.dataset.fill) {
+    const live = state.data.deals.filter(usable), groups = homeItems().map(w => offersOf(w, live)).filter(g => g.offers.length);
+    compareStores(groups, storesOn()).rows.find(r => r.store === t.dataset.fill).got.forEach(p => { if (!L().some(i => i.key === keyOf(p.o.d))) putInList(p.o.d); });
+    listChanged(); t.textContent = "Všetko je v nákupe"; t.className = "btn on";
+  } else if (t.dataset.item) {
+    const w = t.dataset.item, i = state.watch.findIndex(x => plain(x) === plain(w));
+    i >= 0 ? state.watch.splice(i, 1) : state.watch.push(w);
+    save("akcie.watch", state.watch); render();
+  } else if (t.dataset.finish || t.dataset.edit) { state.picking = !!t.dataset.edit; render(); window.scrollTo(0, 0);
+  } else if (t.dataset.ends) { state.ends = state.ends === t.dataset.ends ? "" : t.dataset.ends; render(); window.scrollTo(0, 0);
   } else if (t.dataset.target) {
     state.target = t.dataset.target; save("akcie.target", state.target); render();
   } else if (t.dataset.watch) {
     const d = state.data.deals[+t.dataset.watch]; if (!d) return;
     if (isWatched(d)) {
       // A general keyword ("maslo") covers many products: ask before dropping it for all of them.
-      const hits = state.watch.filter(w => watchHit(d, w));
+      const hits = state.watch.filter(w => watchesDeal(d, w));
       const general = hits.filter(w => words(w) !== words(d.name));
       if (general.length && !confirm(`Prestať sledovať „${general.join("“, „")}“? Prestane sa to zvýrazňovať pri všetkých produktoch, nielen pri tomto.`)) return;
       state.watch = state.watch.filter(w => !hits.includes(w));
@@ -1050,8 +1306,6 @@ function handleAction(target) {
   } else if (t.dataset.del) {
     markDeleted(t.dataset.del);
     setL(L().filter(i => i.key !== t.dataset.del)); saveL(); render(); syncSoon();
-  } else if (t.dataset.unwatch) {
-    state.watch = state.watch.filter(w => w !== t.dataset.unwatch); save("akcie.watch", state.watch); render();
   } else if (t.id === "shopModeOn" || t.id === "shopModeOff") {
     state.shopMode = t.id === "shopModeOn"; save("akcie.shopMode", state.shopMode); render(); window.scrollTo(0, 0);
   } else if (t.id === "shareList") {
@@ -1073,7 +1327,8 @@ function handleAction(target) {
 }
 
 $("#view").addEventListener("toggle", e => {
-  const s = e.target.dataset?.shop; if (!s || state.q) return;
+  if (e.target.dataset?.cmp !== undefined) { state.cmpOpen = e.target.open; return; }
+  const s = e.target.dataset?.shop; if (!s) return;
   e.target.open ? closed.delete(s) : closed.add(s);
   save("akcie.closed", [...closed]);
 }, true);
@@ -1101,6 +1356,7 @@ new ResizeObserver(setHeaderHeight).observe($("header"));
 $("#view").addEventListener("change", e => {
   const k = e.target.dataset.done; if (!k) return;
   const i = L().find(i => i.key === k); i.done = e.target.checked; i.t = now();
+  const w = wordOf(i); if (w) { const n = (bought[w] || 0) + (i.done ? 1 : -1); if (n > 0) bought[w] = n; else delete bought[w]; save("akcie.bought", bought); }
   saveL(); render(); syncSoon();
 });
 $("#view").addEventListener("submit", e => {
@@ -1118,8 +1374,8 @@ $("#view").addEventListener("submit", e => {
 });
 // Offline: sw.js keeps the app and the last deals in the phone, so it opens in a store without signal.
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(e => console.warn("sw", e));
-window.addEventListener("online", () => { if (state.tab === "deals") render(); syncNow(); });
-window.addEventListener("offline", () => { if (state.tab === "deals") render(); });
+window.addEventListener("online", () => { if (state.tab !== "list") render(); syncNow(); });
+window.addEventListener("offline", () => { if (state.tab !== "list") render(); });
 init();
 </script>
 </body>

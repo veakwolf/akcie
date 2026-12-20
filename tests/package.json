@@ -1,0 +1,1 @@
+{ "private": true, "type": "module", "scripts": { "test": "node app.test.mjs" }, "devDependencies": { "playwright": "^1.60.0" } }
