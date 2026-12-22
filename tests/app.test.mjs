@@ -110,6 +110,11 @@ tests["list: a typed item shows its offer"] = async () => {
   const { page } = await open({ storage: { "akcie.watch": ["mlieko"] } }); await tab(page, "list"); await page.fill("#addText", "maslo"); await page.press("#addText", "Enter");
   assert.match(await page.locator(".item").innerText(), /V akcii v Lidli: Tatranské maslo, 1,25 €/);
 };
+tests["deleting from the list can be undone; a redraw keeps the typed item"] = async () => {
+  const { page, get } = await open({ storage: { "akcie.mylist": [OLD_ITEM] }, tab: "list" });
+  await page.fill("#addText", "rožk"); await page.tap("[data-del]"); assert.deepEqual(await get("akcie.mylist"), []); assert.equal(await page.inputValue("#addText"), "rožk");
+  await page.tap("#toast button"); assert.equal((await get("akcie.mylist"))[0].key, OLD_ITEM.key); return page;
+};
 tests["detail, filters and shop mode open; names from flyers are never run as code"] = async () => {
   const { page } = await open({ storage: { "akcie.watch": ["káva"] }, tab: "watch" }); await page.locator(".deal .name").tap(); await page.locator("#sheet.open").waitFor(); assert.match(await page.locator("#sheet").innerText(), /<img/); await page.locator("#sheet .sclose").tap();
   await page.locator("#sheetBack").waitFor({ state: "hidden" }); await page.locator(".deal .addbtn").tap(); await tab(page, "deals"); await page.tap("#filtersBtn"); await page.tap('[data-quick="watched"]'); await page.tap("#fDone"); assert.equal(await page.locator(".deal").count(), 1);
@@ -117,7 +122,7 @@ tests["detail, filters and shop mode open; names from flyers are never run as co
 };
 tests["eye button on a deal watches and unwatches it"] = async () => {
   const { page, get } = await open(); const eye = page.locator('[data-shop="Tesco"] .deal', { hasText: "Banány" }).locator(".eyebtn");
-  page.once("dialog", d => d.accept("banány")); await eye.tap(); assert.deepEqual(await get("akcie.watch"), ["banány"]); assert.match(await eye.getAttribute("class"), /on/);
+  await eye.tap(); await page.fill("#watchKw", "banány"); await page.tap("#watchKwGo"); await page.waitForTimeout(300); assert.deepEqual(await get("akcie.watch"), ["banány"]); assert.match(await eye.getAttribute("class"), /on/);
   await eye.tap(); assert.deepEqual(await get("akcie.watch"), []); return page;
 };
 tests["no emojis"] = async () => { assert.doesNotMatch(fs.readFileSync(path.join(DOCS, "index.html"), "utf8"), /\p{Extended_Pictographic}/u); };

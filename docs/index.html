@@ -261,6 +261,13 @@ nav .badge { display: inline-block; min-width: 18px; padding: 0 5px; border-radi
 .switch:checked { background: var(--accent); }
 .switch:checked::after { transform: translateX(20px); }
 
+/* Undo after deleting from the list */
+.toast { position: fixed; left: 50%; bottom: calc(var(--tabs-h) + env(safe-area-inset-bottom) + 12px); z-index: 30; transform: translateX(-50%); display: flex; align-items: center; gap: 4px;
+  max-width: calc(100vw - 32px); padding: 4px 6px 4px 16px; border-radius: 14px; background: var(--ink); color: var(--bg); font-size: 14px; font-weight: 600; }
+.toast[hidden] { display: none; }
+.toast span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.toast button { flex: none; border: 0; background: none; color: inherit; min-height: 40px; padding: 0 10px; font-weight: 800; text-decoration: underline; text-underline-offset: 3px; }
+
 /* Price chart in the detail sheet */
 .chart { margin: 6px 0 4px; color: var(--muted); }
 .chart svg { display: block; width: 100%; height: auto; overflow: visible; }
@@ -307,6 +314,8 @@ nav .badge { display: inline-block; min-width: 18px; padding: 0 5px; border-radi
 <section id="sheet" class="sheet" role="dialog" aria-modal="true" aria-label="Detail akcie" hidden></section>
 <section id="fsheet" class="sheet" role="dialog" aria-modal="true" aria-label="Filtre" hidden></section>
 <section id="ssheet" class="sheet" role="dialog" aria-modal="true" aria-label="Nastavenia" hidden></section>
+<section id="wsheet" class="sheet" role="dialog" aria-modal="true" aria-label="Sledovať" hidden></section>
+<div id="toast" class="toast" role="status" hidden></div>
 <nav>
   <button data-tab="deals" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.6 3H20a1 1 0 0 1 1 1v7.4a2 2 0 0 1-.6 1.4l-7.6 7.6a2 2 0 0 1-2.8 0L3.6 14a2 2 0 0 1 0-2.8l7.6-7.6A2 2 0 0 1 12.6 3z"/><circle cx="16.5" cy="7.5" r="1.2"/></svg><span>Všetky akcie</span></button>
   <button data-tab="list"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 3.5h2.6l2.4 11.2h10.4l2.1-8H6"/><circle cx="9" cy="19" r="1.4"/><circle cx="16.5" cy="19" r="1.4"/></svg><span>Nákup</span><span id="listBadge"></span></button>
@@ -1142,7 +1151,7 @@ document.addEventListener("click", e => { if (e.target.closest(".sclose")) close
 $("#sheet").addEventListener("click", e => {
   const btn = e.target.closest("[data-add], [data-watch]"); if (!btn) return;
   handleAction(btn);
-  openSheet(state.data.deals[+$("#sheet").dataset.idx]);
+  if (openEl === $("#sheet")) openSheet(state.data.deals[+$("#sheet").dataset.idx]);  // not when the button opened "Sledovať"
 });
 // Swipe a sheet down to close it.
 document.querySelectorAll(".sheet").forEach(sh => {
@@ -1159,6 +1168,43 @@ document.querySelectorAll(".sheet").forEach(sh => {
 });
 document.addEventListener("keydown", e => { if (e.key === "Escape" && openEl) closeSheet(); });
 $("#view").addEventListener("click", e => { if (e.target.dataset.del || e.target.dataset.qty) e.preventDefault(); handleAction(e.target.closest("button") || e.target); });
+// Which word to watch: shows right away how many of today's deals it would catch.
+function askWatch(d) {
+  const first = suggestKeyword(d), ideas = [...new Set([first.split(" ")[0], first, d.brand].filter(Boolean))];
+  const again = openEl === $("#sheet") ? d : null;
+  $("#wsheet").innerHTML = `<div class="grab"></div><button class="sclose" aria-label="Zavrieť">×</button>
+    <h2>Sledovať</h2>
+    <p class="meta">Kratšie slovo nájde tento produkt aj v ďalších letákoch.</p>
+    <form class="addrow" id="watchKwForm"><input id="watchKw" value="${esc(first)}" aria-label="Sledované slovo" autocomplete="off"><button class="btn primary" id="watchKwGo">Sledovať</button></form>
+    <div class="wrap">${ideas.map(w => `<button class="chip" data-idea="${esc(w)}">${esc(w)}</button>`).join("")}</div>
+    <p class="meta" id="watchKwHits"></p>`;
+  const input = $("#watchKw"), count = () => {
+    const w = input.value.trim(), n = w ? state.data.deals.filter(x => shown(x) && !expired(x) && !isNext(x) && watchesDeal(x, w)).length : 0;
+    $("#watchKwHits").textContent = w ? `Teraz v akcii: ${n}` : "";
+  };
+  input.oninput = count; count();
+  $("#wsheet").onclick = e => { const w = e.target.dataset.idea; if (w) { input.value = w; count(); } };
+  $("#watchKwForm").onsubmit = e => {
+    e.preventDefault();
+    const kw = input.value.trim(); if (!words(kw)) return;
+    if (!state.watch.some(w => words(w) === words(kw))) state.watch.push(kw);
+    save("akcie.watch", state.watch); render();
+    if (again) openSheet(again); else closeSheet();
+  };
+  showSheet($("#wsheet"));
+}
+
+let toastTimer;
+function undoToast(text, removed) {
+  const shared = isShared(), box = $("#toast");
+  box.innerHTML = `<span>${esc(text)}</span><button>Späť</button>`; box.hidden = false;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => box.hidden = true, 6000);
+  box.querySelector("button").onclick = () => {
+    box.hidden = true;
+    (shared ? state.shared : state.mine).push(...removed.map(i => ({ ...i, t: now() })));  // newer than its deletion, so it wins on the other phones too
+    saveL(); render(); syncSoon();
+  };
+}
 const putInList = d => { const min = minQty(d);
   L().push({ key: keyOf(d), name: d.name, store: d.store, price: payPrice(d), old_price: d.old_price, unit: d.unit, qty: min, min, cat: d.category, done: false, t: now() }); };
 // Adding from a long list only repaints the buttons, so the list doesn't jump.
@@ -1196,14 +1242,14 @@ function handleAction(t) {
       if (general.length && !confirm(`Prestať sledovať „${general.join("“, „")}“? Prestane sa to zvýrazňovať pri všetkých produktoch, nielen pri tomto.`)) return;
       state.watch = state.watch.filter(w => !hits.includes(w));
     } else {
-      const kw = prompt("Sledovať – kratšie slovo nájde tento produkt aj v ďalších letákoch:", suggestKeyword(d));
-      if (!kw || !kw.trim()) return;
-      if (!state.watch.some(w => words(w) === words(kw))) state.watch.push(kw.trim());
+      return askWatch(d);
     }
     save("akcie.watch", state.watch); render();
   } else if (t.dataset.del) {
+    const gone = L().filter(i => i.key === t.dataset.del); if (!gone.length) return;
     markDeleted(t.dataset.del);
     setL(L().filter(i => i.key !== t.dataset.del)); saveL(); render(); syncSoon();
+    undoToast(`Odstránené: ${gone[0].name}`, gone);
   } else if (t.id === "shopModeOn" || t.id === "shopModeOff") {
     state.shopMode = t.id === "shopModeOn"; save("akcie.shopMode", state.shopMode); render(); window.scrollTo(0, 0);
   } else if (t.id === "shareList") {
@@ -1211,8 +1257,9 @@ function handleAction(t) {
     if (navigator.share) navigator.share({ text }).catch(() => {});
     else navigator.clipboard?.writeText(text).then(() => { t.textContent = "Skopírované"; setTimeout(() => t.textContent = "Poslať zoznam", 1500); });
   } else if (t.id === "clearDone") {
-    L().filter(i => i.done).forEach(i => markDeleted(i.key));
+    const gone = L().filter(i => i.done); gone.forEach(i => markDeleted(i.key));
     setL(L().filter(i => !i.done)); saveL(); render(); syncSoon();
+    undoToast("Kúpené vymazané", gone);
   } else if (t.id === "syncNew") {
     joinCode(newCode());
   } else if (t.id === "syncLeave") {
