@@ -7,7 +7,8 @@
 <meta name="theme-color" content="#121417">
 <meta name="color-scheme" content="dark light">
 <script>/* theme before first paint: "light" / "dark" / none = follow the phone */
-try { const t = JSON.parse(localStorage.getItem("akcie.theme")); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch {}</script>
+{ let t; try { t = JSON.parse(localStorage.getItem("akcie.theme")); } catch {}
+  document.documentElement.dataset.theme = t === "light" || (t !== "dark" && matchMedia("(prefers-color-scheme: light)").matches) ? "light" : "dark"; }</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&display=swap" rel="stylesheet">
@@ -21,10 +22,10 @@ try { const t = JSON.parse(localStorage.getItem("akcie.theme")); if (t === "ligh
   color-scheme: dark;
   --bg: #121417; --card: #1b1e23; --raised: #262a31; --ink: #eef0f2; --muted: #8d949e; --line: #2a2e35;
   --accent: #4fd1a5; --accent-soft: #163a30; --on-accent: #06261c;
-  --sale: #4fd1a5; --sale-soft: #163a30; --good: #5ee0ae; --warn: #ffb36b;
+  --sale: #4fd1a5; --good: #5ee0ae; --warn: #ffb36b;
   --tesco: #ff6b6b; --billa: #f2c14e; --lidl: #6aa8ff; --kaufland: #ff8a4c; --biedronka: #ff5d8f; --watch: #f2c14e; --watch-soft: #2e2715;
   --on-color: #14100a;   /* dark text on the bright store colours (white was hard to read) */
-  --chip-ink: #c9ced5; --catx: #9aa3ff; --club-ink: #b6bcff; --club-bg: #22263a;
+  --chip-ink: #c9ced5;
   --good-soft: #1d3b2c; --soon-ink: #ff8f8f; --soon-bg: #3a1f1f; --warn-soft: #3a2a16;
   --glass: color-mix(in srgb, var(--bg) 94%, transparent);
   --display: "Manrope", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
@@ -32,26 +33,15 @@ try { const t = JSON.parse(localStorage.getItem("akcie.theme")); if (t === "ligh
   --tabs-h: 62px;
   --ease: cubic-bezier(.2,.8,.2,1);
 }
-/* Light theme: chosen in Nastavenia, or "Podľa telefónu" when the phone is in light mode */
+/* Light theme: chosen in Nastavenia, or the phone is in light mode (applyTheme) */
 :root[data-theme="light"] {
   color-scheme: light;
   --bg: #f4f5f7; --card: #ffffff; --raised: #e9ecef; --ink: #15181c; --muted: #5d646e; --line: #dde1e6;
-  --accent: #2fbf8f; --accent-soft: #dcf4ea; --on-accent: #062a1e; --sale: #0a6e4f; --sale-soft: #dcf4ea; --good: #0a6e4f; --warn: #944a05;
+  --accent: #2fbf8f; --accent-soft: #dcf4ea; --on-accent: #062a1e; --sale: #0a6e4f; --good: #0a6e4f; --warn: #944a05;
   --tesco: #c42b2b; --billa: #7d5a00; --lidl: #2259b8; --kaufland: #b04210; --biedronka: #b52857; --watch: #c99512; --watch-soft: #fbf0d3;
-  --on-color: #ffffff; --chip-ink: #3a4048; --catx: #4f57cc; --club-ink: #3f49b8; --club-bg: #e6e8ff;
+  --on-color: #ffffff; --chip-ink: #3a4048;
   --good-soft: #dcf4ea; --soon-ink: #c03232; --soon-bg: #ffe2e2; --warn-soft: #fdebd8;
 }
-@media (prefers-color-scheme: light) {
-  :root:not([data-theme]) {
-    color-scheme: light;
-    --bg: #f4f5f7; --card: #ffffff; --raised: #e9ecef; --ink: #15181c; --muted: #5d646e; --line: #dde1e6;
-    --accent: #2fbf8f; --accent-soft: #dcf4ea; --on-accent: #062a1e; --sale: #0a6e4f; --sale-soft: #dcf4ea; --good: #0a6e4f; --warn: #944a05;
-    --tesco: #c42b2b; --billa: #7d5a00; --lidl: #2259b8; --kaufland: #b04210; --biedronka: #b52857; --watch: #c99512; --watch-soft: #fbf0d3;
-    --on-color: #ffffff; --chip-ink: #3a4048; --catx: #4f57cc; --club-ink: #3f49b8; --club-bg: #e6e8ff;
-    --good-soft: #dcf4ea; --soon-ink: #c03232; --soon-bg: #ffe2e2; --warn-soft: #fdebd8;
-  }
-}
-
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.4 var(--body); -webkit-text-size-adjust: 100%; }
 button, input, select { font: inherit; color: inherit; }
@@ -144,14 +134,11 @@ main { padding: 4px 16px calc(env(safe-area-inset-bottom) + var(--tabs-h) + 24px
 
 #validity { min-height: 36px; } #stores { min-height: 37px; }  /* room for the dates and stores, so nothing jumps when the deals arrive */
 .note { font-size: 13px; color: var(--warn); }
-.catx { color: var(--catx); font-weight: 600; }
 .price { font: 800 26px/1 var(--display); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
 .price.emp { color: var(--tesco); }
 .old { color: var(--muted); text-decoration: line-through; font-size: 13px; font-variant-numeric: tabular-nums; }
 .oldrow { display: flex; gap: 6px; align-items: center; }
 .pct { display: inline-block; color: var(--sale); font-weight: 800; font-size: 14px; }
-.club { display: inline-block; font-size: 12px; font-weight: 600; color: var(--club-ink); background: var(--club-bg); border-radius: 8px; padding: 2px 8px; }
-.club.empTag { color: var(--tesco); background: transparent; box-shadow: inset 0 0 0 1px var(--tesco); }
 .tags { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 3px; }
 .unitp { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .tag { font-size: 11px; font-weight: 800; border-radius: 6px; padding: 2px 7px; letter-spacing: .02em; }
@@ -675,7 +662,6 @@ function filtered(useQuery = true) {
 // Valid today, in a store this household goes to, at a price it can get.
 const usable = d => shown(d) && !expired(d) && !isNext(d) && (state.cards || !cardOnly(d).tag || d.club_price != null);
 const perText = (d, basis) => { const p = basis && perUnit(d, basis); return p ? `${eur(p)} / ${basis}` : unitText(d); };
-const offersWord = n => `${n} ${n === 1 ? "ponuka" : n < 5 ? "ponuky" : "ponúk"}`;
 function dealCard(d, { store = true, basis = null, best = false } = {}) {
   const inList = L().some(i => i.key === keyOf(d)), ct = cardOnly(d), p = payPrice(d), end = endsTag(d), per = perText(d, basis);
   const club = d.club_price != null && d.club_price < d.price ? STORE_CLUB[d.store] || "karta" : "";
@@ -1059,9 +1045,8 @@ $("#fsheet").addEventListener("click", e => {
 
 // ---------- Nastavenia
 function applyTheme() {
-  if (state.theme === "light" || state.theme === "dark") document.documentElement.dataset.theme = state.theme;
-  else delete document.documentElement.dataset.theme;
   const light = state.theme === "light" || (state.theme !== "dark" && matchMedia("(prefers-color-scheme: light)").matches);
+  document.documentElement.dataset.theme = light ? "light" : "dark";
   document.querySelector('meta[name="theme-color"]').content = light ? "#f4f5f7" : "#121417";
 }
 matchMedia("(prefers-color-scheme: light)").addEventListener?.("change", applyTheme);
@@ -1095,7 +1080,7 @@ $("#ssheet").addEventListener("change", e => {
   render();
 });
 $("#ssheet").addEventListener("click", e => {
-  const th = e.target.closest("[data-theme]")?.dataset.theme; if (!th) return;
+  const th = e.target.closest(".chip[data-theme]")?.dataset.theme; if (!th) return;
   state.theme = th; save("akcie.theme", th); applyTheme(); renderSettings();
 });
 
@@ -1134,16 +1119,14 @@ document.querySelector("nav").addEventListener("click", e => {
 });
 $("#view").addEventListener("click", e => {
   const card = e.target.closest(".deal");
-  if (card && !e.target.closest("button, a") && card.dataset.idx) { openSheet(state.data.deals[+card.dataset.idx]); return; }
+  if (card && !e.target.closest("button")) openSheet(state.data.deals[+card.dataset.idx]);
 });
 $("#sheetBack").addEventListener("click", closeSheet);
 document.addEventListener("click", e => { if (e.target.closest(".sclose")) closeSheet(); });
 $("#sheet").addEventListener("click", e => {
-  if (e.target.closest("[data-add], [data-watch]")) {
-    const btn = e.target.closest("[data-add], [data-watch]");
-    handleAction(btn);
-    openSheet(state.data.deals[+$("#sheet").dataset.idx]);
-  }
+  const btn = e.target.closest("[data-add], [data-watch]"); if (!btn) return;
+  handleAction(btn);
+  openSheet(state.data.deals[+$("#sheet").dataset.idx]);
 });
 // Swipe a sheet down to close it.
 document.querySelectorAll(".sheet").forEach(sh => {
@@ -1172,8 +1155,7 @@ function listChanged() {
     b.classList.toggle("on", on); if (on) b.innerHTML = CHECK; else b.textContent = "+";
     b.ariaLabel = b.ariaLabel.replace(/^[^:]+/, on ? "Odobrať z nákupu" : "Pridať do nákupu"); });
 }
-function handleAction(target) {
-  const t = target;
+function handleAction(t) {
   if (t.dataset.qty) {
     const i = L().find(x => x.key === t.dataset.key); if (!i) return;
     i.qty = Math.max(1, Math.min(99, qtyOf(i) + +t.dataset.qty)); i.t = now();
