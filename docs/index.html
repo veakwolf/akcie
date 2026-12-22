@@ -544,10 +544,10 @@ async function syncNow() {
     applyDoc(merged);
     if (JSON.stringify(merged) !== JSON.stringify(remote?.data || null)) await rpc("save_household", { p_code: sync.code, p_data: merged });
     sync.status = "ok " + new Date().toLocaleTimeString("sk", { hour: "2-digit", minute: "2-digit" });
-    if (changedLocal || state.tab === "list") render();
+    if (changedLocal) render(); else showSyncStatus();
   } catch (e) {
     sync.status = "error"; console.warn("sync failed", e);
-    if (state.tab === "list") render();
+    showSyncStatus();
   } finally { sync.busy = false; }
 }
 function syncSoon() { clearTimeout(sync.timer); sync.timer = setTimeout(syncNow, 400); }
@@ -583,11 +583,12 @@ function syncPanel() {
     <div class="actions"><button class="btn primary" id="syncNew">Vytvoriť zdieľaný zoznam</button></div>
     <form class="addrow" id="joinForm"><input id="joinText" placeholder="alebo zadaj kód, napr. ab12-cd34-…" autocomplete="off">
       <button class="btn">Pripojiť</button></form></details>`;
-  const st = sync.status.startsWith("ok") ? `synchronizované ${sync.status.slice(3)}` : sync.status === "error" ? "Bez pripojenia – skúsim znova" : "synchronizujem…";
-  return `<details class="syncbox"><summary>Zdieľaný zoznam · <span class="meta">${st}</span></summary>
+  return `<details class="syncbox"><summary>Zdieľaný zoznam · <span class="meta" id="syncStatus">${syncText()}</span></summary>
     <p class="meta">Kód: <b class="code">${esc(sync.code)}</b></p>
     <div class="actions"><button class="btn primary" id="syncShare">Poslať pozvánku</button><button class="btn" id="syncLeave">Odpojiť</button></div></details>`;
 }
+const syncText = () => sync.status.startsWith("ok") ? `synchronizované ${sync.status.slice(3)}` : sync.status === "error" ? "Bez pripojenia – skúsim znova" : "synchronizujem…";
+const showSyncStatus = () => { const el = $("#syncStatus"); if (el) el.textContent = syncText(); };
 
 // Product photos: the store's own (Kaufland) or a matching one from the Tesco e-shop (scripts/tesco_images.py).
 const imgKey = s => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
@@ -994,7 +995,12 @@ function updateBadge() {
 function render() {
   const onDeals = state.tab === "deals", onList = state.tab === "list";
   moreSeen.disconnect(); parts.clear();
+  // A redraw (sync, another phone) must not wipe a half-typed item or close the sharing box.
+  const typed = ["addText", "watchText", "joinText"].map(id => $("#" + id)).filter(el => el?.value).map(el => [el.id, el.value, el === document.activeElement]);
+  const boxOpen = $(".syncbox")?.open;
   ({ watch: renderWatch, deals: renderDeals, list: renderList })[state.tab]();
+  for (const [id, value, focused] of typed) { const el = $("#" + id); if (!el) continue; el.value = value; if (focused) el.focus(); }
+  if (boxOpen && $(".syncbox")) $(".syncbox").open = true;
   document.querySelectorAll(".more").forEach(m => moreSeen.observe(m));
   if (!onList) $("#view").classList.remove("shopmode");
   $("#controls").style.display = onList ? "none" : "";
@@ -1241,13 +1247,15 @@ $("#view").addEventListener("change", e => {
 });
 $("#view").addEventListener("submit", e => {
   e.preventDefault();
-  if (e.target.id === "joinForm") { joinCode($("#joinText").value); return render(); }
+  if (e.target.id === "joinForm") { const c = $("#joinText").value; $("#joinText").value = ""; joinCode(c); return render(); }
   if (e.target.id === "addForm") {
     const v = $("#addText").value.trim(); if (!v) return;
+    $("#addText").value = "";
     L().push({ key: "own|" + v + "|" + Date.now(), name: v, store: "Vlastné", price: null, done: false, t: now() });
     saveL(); syncSoon();
   } else if (e.target.id === "watchForm") {
     const v = $("#watchText").value.trim(); if (!v || state.watch.some(w => words(w) === words(v))) return;
+    $("#watchText").value = "";
     state.watch.push(v); save("akcie.watch", state.watch);
   }
   render();
