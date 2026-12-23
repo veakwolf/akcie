@@ -1,0 +1,7 @@
+{
+ "fetched": "2026-12-23",
+ "errors": {
+  "billa": "HTTPError: HTTP Error 403: Forbidden",
+  "billa_next": "HTTPError: HTTP Error 403: Forbidden"
+ }
+}
