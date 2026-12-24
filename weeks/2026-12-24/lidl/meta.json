@@ -4,7 +4,7 @@
  "valid_from": "2026-12-21",
  "valid_to": "2026-12-27",
  "web": "https://www.lidl.sk/l/sk/letak/online-letak-platny-od-21-12-2026/ar/0",
- "pages_total": 89,
+ "pages_total": 91,
  "pages_kept": [
   1,
   4,
@@ -64,9 +64,11 @@
   63,
   64,
   65,
-  68,
-  69,
-  88
+  66,
+  67,
+  70,
+  71,
+  90
  ],
  "images": true
 }

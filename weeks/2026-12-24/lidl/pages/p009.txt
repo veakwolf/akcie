@@ -1,28 +1,28 @@
-1.⁴⁹
+1.49
 -56﹪ 3.39
 Ananás
 kus
-0.⁶⁹1.59
+0.691.59
 -56﹪
 S Lidl Plus
-0.⁹⁹
+0.99
 -37﹪ 1.59
 Banány
 cena za 1 kg
-0.⁹⁹
+0.99
 -41﹪ 1.69
 Zrelé
 avokádo
-kus 0.⁵⁹
+kus 0.59
 -40﹪ 0.99
 Kaki/
 Sharon
 kus
 Vlašské
 orechy
-cena za 100 g 0.⁵⁵
+cena za 100 g 0.45
 Supercena
-0.⁹⁹
+0.99
 -44﹪ 1.79
 Granátové
 jablko
@@ -32,13 +32,10 @@ cena v Lidli
 tento rok
 od pondelka 21.12.do 27.12.
 REGIÓNSK
-52/2026
+52/2026 5
 Ponukatovaruvletákuplatíod21.12.do27.12.2026alebodovypredaniazásob.
 Chybyvtlačivyhradené.Cenysúbezdekorácie.FirmaLIDLsivyhradzujeprávozmien
 vbaleniachavariantochponúkanéhotovaru.Odbermožnývobvyklommnožstve.
-Najnižšia
-na v Lidli
-od pondelka 21.12.do 27.12.
 Osviežsivitamínmi
 každýsviatočný
 deň.
