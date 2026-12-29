@@ -1,0 +1,9 @@
+{
+ "fetched": "2026-12-29",
+ "errors": {
+  "tesco": "HTTPError: HTTP Error 403: Forbidden",
+  "billa": "HTTPError: HTTP Error 403: Forbidden",
+  "tesco_next": "HTTPError: HTTP Error 403: Forbidden",
+  "billa_next": "HTTPError: HTTP Error 403: Forbidden"
+ }
+}
